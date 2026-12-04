@@ -1938,18 +1938,19 @@ function simulate(seed, opts = {}) {
     c_ohnewurf: { name: 'Ruhige Hand', d: 'Challenge „Ohne Werfen“ geschafft', rew: [['hood', 'rot']] },
     c_rueckfall: { name: 'Wieder aufgestanden', d: 'Challenge „Rückfall“ geschafft', rew: [['motif', 'krone']] },
     c_doppel: { name: 'Doppelschicht', d: 'Challenge „Doppelschicht“ geschafft', rew: [['chain', 'kreuz'], ['title', 'doppel']] },
+    sterne5: { name: 'Fünf Sterne', d: 'In einer Welt alle 5 Stufen mit einer ganzen Woche geschafft', rew: [['hood', 'pink'], ['title', 'sterne']] },
   };
   const COS = {
     cap: { name: 'Cap', def: 'std', opts: { std: 'Kronen-Cap', gold: 'Gold-Krone', diamant: 'Diamant-Krone', dornen: 'Dornenkrone', bandana: 'Bandana', kapuze: 'Kapuze' } },
-    hood: { name: 'Hoodie', def: 'schwarz', opts: { schwarz: 'Schwarz', lila: 'Lila', rot: 'Blutrot', gruen: 'Giftgrün', weiss: 'Eisweiß', gold: 'Gold' } },
+    hood: { name: 'Hoodie', def: 'schwarz', opts: { schwarz: 'Schwarz', lila: 'Lila', rot: 'Blutrot', gruen: 'Giftgrün', weiss: 'Eisweiß', gold: 'Gold', pink: 'Neonpink' } },
     motif: { name: 'Motiv', def: 'kreuz', opts: { kreuz: 'Kreuz', none: 'Ohne', krone: 'Krone', blatt: 'Blatt', totenkopf: 'Totenkopf' } },
     chain: { name: 'Kette', def: 'std', opts: { std: 'Stahl', gold: 'Gold', diamant: 'Diamant', kreuz: 'Kreuz' } },
     barr: { name: 'Barrikade', def: 'holz', opts: { holz: 'Holzkisten', bier: 'Bierkisten', sofa: 'Sofa', bett: 'Krankenbett', neon: 'Neon' } },
     tag: { name: 'Graffiti', def: 'krone', opts: { krone: 'Krone', luka: 'LUKA', herz: 'Herz', skull: 'Totenkopf', fod: 'FOD' } },
-    title: { name: 'Titel', def: 'neu', opts: { neu: 'Neu in der Stadt', wochenend: 'Wochenend-Krieger', clean: 'Clean seit Dienstag', kontrollfreak: 'Kontrollfreak', erleuchtet: 'Erleuchtet', albtraum: 'Lukas Albtraum', jaeger: 'Dämonenjäger', einzel: 'Einzelgänger', doppel: 'Doppelschicht-Held' } },
+    title: { name: 'Titel', def: 'neu', opts: { neu: 'Neu in der Stadt', wochenend: 'Wochenend-Krieger', clean: 'Clean seit Dienstag', kontrollfreak: 'Kontrollfreak', erleuchtet: 'Erleuchtet', albtraum: 'Lukas Albtraum', jaeger: 'Dämonenjäger', einzel: 'Einzelgänger', doppel: 'Doppelschicht-Held', sterne: 'Fünf-Sterne-Crown' } },
   };
   const FREE = { motif: ['none'], tag: ['luka'] };
-  const HOODC = { schwarz: null, lila: [[70, 30, 110], [110, 60, 160]], rot: [[110, 20, 30], [160, 40, 50]], gruen: [[30, 80, 30], [60, 130, 50]], weiss: [[190, 190, 205], [232, 232, 242]], gold: [[150, 110, 30], [210, 170, 60]] };
+  const HOODC = { schwarz: null, lila: [[70, 30, 110], [110, 60, 160]], rot: [[110, 20, 30], [160, 40, 50]], gruen: [[30, 80, 30], [60, 130, 50]], weiss: [[190, 190, 205], [232, 232, 242]], gold: [[150, 110, 30], [210, 170, 60]], pink: [[150, 20, 110], [220, 60, 170]] };
   function cosUnlocked(cat, k) {
     if (k === COS[cat].def || (FREE[cat] || []).includes(k)) return true;
     for (const a in ACH) if (SAVE.ach[a] && ACH[a].rew.some(r => r[0] === cat && r[1] === k)) return true;
@@ -1967,6 +1968,7 @@ function simulate(seed, opts = {}) {
     else { const o = JSON.parse(localStorage.getItem('fod_laststand_v2') || 'null'); if (o) { SAVE.mute = !!o.mute; SAVE.tut = !!o.tut; SAVE.seen = Object.assign(SAVE.seen, o.seen || {}); SAVE.unl.stadt = Math.min(4, o.unlocked || 0); } }
   } catch (e) {}
   SAVE.seen = Object.assign({ item: {}, dem: {}, named: {}, boss: {} }, SAVE.seen || {});
+  if (SAVE.gUnl == null) SAVE.gUnl = Math.max(0, ...Object.values(SAVE.unl || {}), ...Object.values(SAVE.wins || {}).map(v => v + 2));
   for (const c in COS) if (!SAVE.cos[c] || !cosUnlocked(c, SAVE.cos[c])) SAVE.cos[c] = COS[c].def;
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
   function wonDiff(w) { return SAVE.wins[w] != null ? SAVE.wins[w] : -1; }
@@ -1978,7 +1980,10 @@ function simulate(seed, opts = {}) {
     return false;
   }
   function unlockText(w) { const u = WORLDS[w].unlock; if (!u) return ''; if (u.w) return `Woche in ${WORLDS[u.w].name} auf ${DIFFS[u.d].name}`; if (u.n3) return '3 Welten auf Absturz schaffen'; return `Endlosmodus bis Tag ${u.endless}`; }
-  function diffUnl(w) { return Math.min(DIFFS.length - 1, Math.max(SAVE.unl[w] || 0, wonDiff(w) + 1)); }
+  // Stufen gelten weltübergreifend: 5 Bosse auf einer Stufe = nächste frei, ganze Woche = zwei Stufen
+  function diffUnl(w) { return Math.min(DIFFS.length - 1, SAVE.gUnl || 0); }
+  function raiseUnl(to) { const before = SAVE.gUnl || 0; SAVE.gUnl = Math.max(before, Math.min(DIFFS.length - 1, to)); if (SAVE.gUnl > before) { persist(); for (let d = before + 1; d <= SAVE.gUnl; d++) toast(`NEUE STUFE · IN ALLEN WELTEN<b>${esc(DIFFS[d].name)}</b>${esc(DIFFS[d].sub)}`); } }
+  function stars(w) { return wonDiff(w) + 1; }
   function chalUnlocked(k) {
     if (k === 'nuechtern') return SAVE.weeks >= 1;
     if (k === 'nurbier') return wonDiff('liquor') >= 0;
@@ -2493,12 +2498,14 @@ function simulate(seed, opts = {}) {
   // --- Rekorde & Freischaltungen
   function recordBlock(rep) {
     SAVE.bosses = (SAVE.bosses || 0) + 1; if (SAVE.bosses >= 50) grantAch('bosse50');
+    if (G.bossesKilled >= 5) raiseUnl(G.diff + 1);
     if (G.weekWon && !G._weekRecorded) {
       G._weekRecorded = 1;
       SAVE.weeks++; const w = G.world;
       const prev = wonDiff(w); if (G.diff > prev) SAVE.wins[w] = G.diff;
       const before = WORLD_ORDER.filter(worldUnlocked);
-      SAVE.unl[w] = Math.max(SAVE.unl[w] || 0, Math.min(DIFFS.length - 1, G.diff + 1));
+      raiseUnl(G.diff + 2);
+      if (stars(w) >= 5) grantAch('sterne5');
       grantAch('woche1');
       if ((G.peakDep || 0) <= 25 && G.chal !== 'nuechtern') grantAch('clean');
       if (w !== 'stadt') grantAch('w_' + w);
@@ -2508,7 +2515,7 @@ function simulate(seed, opts = {}) {
       persist();
       const now = WORLD_ORDER.filter(worldUnlocked).filter(x => !before.includes(x));
       now.forEach(x => toast(`NEUE WELT<b>${esc(WORLDS[x].name)}</b>${esc(WORLDS[x].rule)}`));
-      if (G.diff + 1 < DIFFS.length && prev < G.diff) toast(`NEUE STUFE IN ${esc(WORLDS[w].name.toUpperCase())}<b>${esc(DIFFS[G.diff + 1].name)}</b>${esc(DIFFS[G.diff + 1].sub)}`);
+      if (prev < G.diff) toast(`STERN IN ${esc(WORLDS[w].name.toUpperCase())}<b>${'★'.repeat(stars(w))}</b>${esc(DIFFS[G.diff].name)} geschafft`);
     }
     persist();
   }
@@ -2522,7 +2529,7 @@ function simulate(seed, opts = {}) {
     const pb = SAVE.best[key]; const better = !pb || days > pb.days || (days === pb.days && G.kills > pb.kills);
     if (better) SAVE.best[key] = { days, kills: G.kills, endless: G.endless };
     persist();
-    const nxt = G.weekWon && G.diff + 1 < DIFFS.length && G.diff + 1 <= diffUnl(G.world) ? G.diff + 1 : null;
+    const nxt = G.diff + 1 < DIFFS.length && G.diff + 1 <= diffUnl(G.world) && G.bossesKilled >= 5 ? Math.min(diffUnl(G.world), G.diff + (G.weekWon ? 2 : 1)) : null;
     $('bnextlvl').style.display = nxt != null ? '' : 'none';
     if (nxt != null) { $('bnextlvl').textContent = 'WEITER: ' + DIFFS[nxt].name.toUpperCase(); $('bnextlvl').onclick = () => { SAVE.diff = nxt; persist(); start(); }; }
     $('bagain').className = nxt != null ? 'btn alt' : 'btn';
@@ -2548,7 +2555,7 @@ function simulate(seed, opts = {}) {
     $('bworld').innerHTML = `<b>${esc(w.name)}</b><span>${SAVE.chal ? 'CHALLENGE: ' + esc(CHALS[SAVE.chal].name.toUpperCase()) : 'WELT & MODUS WÄHLEN ›'}</span>`;
     const nAch = Object.keys(SAVE.ach).length; $('wardsub').textContent = `${nAch}/${Object.keys(ACH).length} ERFOLGE`;
     const du = diffUnl(SAVE.world);
-    $('diffs').innerHTML = DIFFS.map((d, i) => { const lock = i > du, won = wonDiff(SAVE.world) >= i; return `<button class="dchip ${i === SAVE.diff ? 'on' : ''} ${lock ? 'lock' : ''}" data-d="${i}" ${lock ? 'disabled' : ''}><b>${lock ? '🔒 ' : ''}${esc(d.name)}${won ? ' ★' : ''}</b><span>${lock ? 'Gewinne ' + esc(DIFFS[i - 1].name) : esc(d.sub)}</span></button>`; }).join('');
+    $('diffs').innerHTML = DIFFS.map((d, i) => { const lock = i > du, won = wonDiff(SAVE.world) >= i; return `<button class="dchip ${i === SAVE.diff ? 'on' : ''} ${lock ? 'lock' : ''}" data-d="${i}" ${lock ? 'disabled' : ''}><b>${lock ? '🔒 ' : ''}${esc(d.name)}${won ? ' ★' : ''}</b><span>${lock ? '5 Bosse auf ' + esc(DIFFS[i - 1].name) : esc(d.sub)}</span></button>`; }).join('');
     $('diffs').querySelectorAll('.dchip:not(.lock)').forEach(b => b.onclick = () => { SAVE.diff = +b.dataset.d; persist(); renderTitle(); });
     $('best').textContent = bestHtml();
   }
@@ -2594,7 +2601,7 @@ function simulate(seed, opts = {}) {
     const tiles = WORLD_ORDER.map(w => { const W0 = WORLDS[w], un = worldUnlocked(w), won = wonDiff(w); const stars = won >= 0 ? '★'.repeat(won + 1) : ''; return `<button class="wt ${w === SAVE.world ? 'on' : ''} ${un ? '' : 'locked'}" data-w="${w}" style="background-image:url(${ASSETS.bgs[w + '_n']})"><em>${un ? (stars ? stars + ' · ' : '') + (won >= 0 ? 'BIS ' + DIFFS[won].name.toUpperCase() : 'NOCH NICHT GESCHAFFT') : '🔒 ' + esc(unlockText(w).toUpperCase())}</em><b>${esc(W0.name)}</b><span>${esc(W0.rule)}</span></button>`; }).join('');
     const chals = `<button class="chipb ${!SAVE.chal ? 'on' : ''}" data-c=""><b>Normal</b><span>Die Woche, wie Luka sie sich vorstellt.</span></button>` + Object.keys(CHALS).map(k => { const un = chalUnlocked(k), done = SAVE.ach['c_' + k]; return `<button class="chipb ${SAVE.chal === k ? 'on' : ''} ${un ? '' : 'locked'}" data-c="${k}"><b>${un ? '' : '🔒 '}${esc(CHALS[k].name)}${done ? ' ★' : ''}</b><span>${un ? esc(CHALS[k].d) : 'Freischalten: ' + esc(CHALS[k].how)}</span></button>`; }).join('');
     $('wbody').innerHTML = `<div class="lab" style="margin-bottom:calc(var(--u)*2)">Welten aus Lukas GDD · jede mit Startausrüstung, Sonderregel und eigenen 5 Stufen</div><div class="wgrid">${tiles}</div><div class="lab" style="margin:calc(var(--u)*4) 0 calc(var(--u)*2)">Modus · Challenges zahlen in Kosmetik</div><div class="chips">${chals}</div>`;
-    $('wbody').querySelectorAll('.wt').forEach(b => b.onclick = () => { const w = b.dataset.w; if (!worldUnlocked(w)) { hooks.banner('GESPERRT', unlockText(w), 'small'); return; } SAVE.world = w; SAVE.diff = Math.min(SAVE.diff, diffUnl(w)); persist(); sfx('coin'); showWorlds(); });
+    $('wbody').querySelectorAll('.wt').forEach(b => b.onclick = () => { const w = b.dataset.w; if (!worldUnlocked(w)) { hooks.banner('GESPERRT', unlockText(w), 'small'); return; } SAVE.world = w; SAVE.diff = diffUnl(w); persist(); sfx('coin'); showWorlds(); });
     $('wbody').querySelectorAll('.chipb').forEach(b => b.onclick = () => { const c = b.dataset.c || null; if (c && !chalUnlocked(c)) { hooks.banner('GESPERRT', CHALS[c].how, 'small'); return; } SAVE.chal = c; persist(); sfx('coin'); showWorlds(); });
     show('worlds');
   }
@@ -2632,7 +2639,7 @@ function simulate(seed, opts = {}) {
       <tr><td><b>Hauptwaffe</b></td><td>1 (2 mit Zweite Hand)</td><td>Crown, automatisch</td></tr><tr><td><b>Wurfwaffe</b></td><td>1</td><td>Du, per Tipp</td></tr>
       <tr><td><b>Crew</b></td><td>3 (tagsüber nur 1)</td><td>Jeder Freund selbst</td></tr><tr><td><b>Boosts</b></td><td>5 (6 mit Die Krone)</td><td>Passiv</td></tr><tr><td><b>Notfall</b></td><td>3</td><td>Du, per Button</td></tr></table>
       <h4>Werte</h4><p><b>HP</b> = Leben, bei 0 ist der Run vorbei. <b>MH</b> = Mental Health. Fällt sie auf 0, zieht dich eine <b>Nightmare Rampage</b> (Lukas GDD) in die Albtraumdimension: 10 s Dämonenflut, dafür +40 % Feuerrate und doppelte XP. Überlebst du, bist du mit 40 % MH zurück. <b>Langeweile</b> ruft Langeweile-Dämonen. <b>Kontrolle</b> = 100 minus deine höchste Abhängigkeit. Tagsüber zählt die <b>Fassade</b>.</p>
-      <h4>Stufen und Welten</h4><p>Fünf Stufen pro Welt: ${DIFFS.map(d => `<b>${esc(d.name)}</b>`).join(' › ')}. Wer eine Woche auf einer Stufe schafft, schaltet in dieser Welt die nächste frei. Neue Welten öffnen sich über bestimmte Wochen (Tab WELTEN). Die Schwierigkeit greift über die Woche immer stärker, Montag bleibt für alle machbar.</p>`;
+      <h4>Stufen und Welten</h4><p>Fünf Stufen: ${DIFFS.map(d => `<b>${esc(d.name)}</b>`).join(' › ')}. Sie gelten in <b>allen Welten</b>. Wer auf einer Stufe 5 von 7 Bossen schafft (bis Freitag), schaltet die nächste frei. Eine ganze Woche schaltet zwei Stufen auf einmal frei. Jede Woche gibt außerdem einen <b>Stern</b> für diese Welt und Stufe, fünf Sterne in einer Welt geben ein Kosmetik-Teil. Neue Welten öffnen sich über bestimmte Wochen (Tab WELTEN). Die Schwierigkeit greift über die Woche immer stärker, Montag bleibt für alle machbar.</p>`;
     if (t === 'woche') return `<h4>Tag vs. Nacht</h4><table class="ct"><tr><th></th><th>Nacht</th><th>Tag (Do, Sa, im Endlosmodus jeder 2.)</th></tr>
       <tr><td><b>Dämonen</b></td><td>Anxiety und Paranoia öfter</td><td>Langeweile, Stress, Depression, Pain öfter und zäher</td></tr>
       <tr><td><b>Läden</b></td><td>Dealer aus Lukas GDD</td><td>Späti, Apotheke, Kiosk: legale Items wie Kaffee, Mate, Kopfschmerztabletten, Wasserflasche, Therapie-Termin</td></tr>
@@ -2672,7 +2679,7 @@ function simulate(seed, opts = {}) {
       <table class="ct"><tr><th>Laden</th><th>Klasse</th><th>Hausregel</th></tr>${Object.keys(DEALERS).map(k => `<tr><td><b>${esc(DEALERS[k].name)}</b>${DEALERS[k].day ? ' (tagsüber)' : ''}</td><td>${KL[DEALERS[k].k].name}</td><td>${esc(DEALERS[k].rule)}</td></tr>`).join('')}</table>
       <h4>Tüten</h4><table class="ct"><tr><th>Tüte</th><th>Preis</th><th>Inhalt</th></tr>${Object.keys(PACKS).map(k => `<tr><td><b>${esc(PACKS[k].name)}</b></td><td>${k === 'deal' ? '15 max. HP' : PACKS[k].price + ' Kronen'}</td><td>${esc(PACKS[k].d)}</td></tr>`).join('')}</table>
       <h4>Level-Up: Lukas vier Skill-Trees</h4><table class="ct">${Object.keys(TREES).map(t => `<tr><td><b>${esc(TREES[t])}</b></td><td>${PERKS.filter(p => p.t === t).map(p => esc(p.name)).join(' · ')}</td></tr>`).join('')}</table>`;
-    if (t === 'welten') return `<p>Welten funktionieren wie die Decks in Balatro: gleicher Ablauf, eigene Startausrüstung und eine Sonderregel. Die Orte sind Lukas Dealer-Locations.</p><table class="ct"><tr><th>Welt</th><th>Start</th><th>Sonderregel</th><th>Freischaltung</th></tr>${WORLD_ORDER.map(w => { const W0 = WORLDS[w], st = W0.start; return `<tr><td><b>${esc(W0.name)}</b></td><td>${[st.main, st.thr].concat(st.crew || [], st.boosts || []).map(id => esc(IT[id].name)).join(', ')}</td><td>${esc(W0.rule)}</td><td>${W0.unlock ? esc(unlockText(w)) : 'Von Anfang an'}</td></tr>`; }).join('')}</table>
+    if (t === 'welten') return `<p>Welten funktionieren wie die Decks in Balatro: gleicher Ablauf, eigene Startausrüstung und eine Sonderregel. Die Orte sind Lukas Dealer-Locations. Freigeschaltete Stufen gelten in jeder Welt, neue Welten startest du direkt auf deiner höchsten Stufe.</p><table class="ct"><tr><th>Welt</th><th>Start</th><th>Sonderregel</th><th>Freischaltung</th></tr>${WORLD_ORDER.map(w => { const W0 = WORLDS[w], st = W0.start; return `<tr><td><b>${esc(W0.name)}</b></td><td>${[st.main, st.thr].concat(st.crew || [], st.boosts || []).map(id => esc(IT[id].name)).join(', ')}</td><td>${esc(W0.rule)}</td><td>${W0.unlock ? esc(unlockText(w)) : 'Von Anfang an'}</td></tr>`; }).join('')}</table>
       <h4>Challenges</h4><table class="ct">${Object.keys(CHALS).map(k => `<tr><td><b>${esc(CHALS[k].name)}</b></td><td>${esc(CHALS[k].d)}</td><td>${esc(CHALS[k].how)}</td></tr>`).join('')}</table>`;
     if (t === 'erfolge') return `<p>Jeder Erfolg schaltet Kosmetik für die Garderobe frei (Hauptmenü). ${Object.keys(SAVE.ach).length} von ${Object.keys(ACH).length} geschafft.</p><div class="cgrid">${Object.keys(ACH).map(k => { const a = ACH[k], s = SAVE.ach[k]; return `<div class="ce ${s ? '' : 'unk'}" style="--rc:${s ? '#ffc83c' : 'var(--line)'}"><div><b>${s ? esc(a.name) : '???'}</b><span class="m">${a.rew.map(r => esc((COS[r[0]].name + ': ' + COS[r[0]].opts[r[1]]).toUpperCase())).join(' · ')}</span><span>${esc(a.d)}</span></div></div>`; }).join('')}</div>`;
     return '';
