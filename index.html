@@ -325,11 +325,11 @@ const CX = () => W / 2;
 const WAVES = [50, 55, 60, 65, 70, 70, 75];       // Welle 1..7, danach Boss
 const NWAVES = WAVES.length;
 const DIFFS = [
-  { name: 'Feierabendbier', sub: 'Zum Reinkommen', hp: 0.78, dmg: 0.72, spawn: 1.22, kr: 1.15, start: 10, boss: 0.75 },
-  { name: 'Kneipentour', sub: 'Die Nacht wird länger', hp: 1, dmg: 1, spawn: 1, kr: 1, start: 8, boss: 1 },
-  { name: 'Afterhour', sub: 'Keiner geht nach Hause', hp: 1.15, dmg: 1.15, spawn: 0.9, kr: 1, start: 8, boss: 1.15 },
-  { name: 'Absturz', sub: 'Die Dämonen sind wach', hp: 1.3, dmg: 1.3, spawn: 0.82, kr: 0.95, start: 6, boss: 1.3 },
-  { name: 'Höllentrip', sub: 'Nur für Lukas Albträume', hp: 1.5, dmg: 1.45, spawn: 0.75, kr: 0.9, start: 6, boss: 1.5 },
+  { name: 'Feierabendbier', sub: 'Zum Reinkommen', hp: 0.95, dmg: 0.8, spawn: 1.15, kr: 1.15, start: 10, boss: 0.75 },
+  { name: 'Kneipentour', sub: 'Die Nacht wird länger', hp: 1.3, dmg: 1.1, spawn: 0.95, kr: 1, start: 8, boss: 1 },
+  { name: 'Afterhour', sub: 'Keiner geht nach Hause', hp: 1.55, dmg: 1.28, spawn: 0.86, kr: 1, start: 8, boss: 1.15 },
+  { name: 'Absturz', sub: 'Die Dämonen sind wach', hp: 1.62, dmg: 1.36, spawn: 0.82, kr: 0.95, start: 6, boss: 1.3 },
+  { name: 'Höllentrip', sub: 'Nur für Lukas Albträume', hp: 1.7, dmg: 1.44, spawn: 0.78, kr: 0.9, start: 8, boss: 1.5 },
 ];
 const DOWNERS = ['alk', 'benzo', 'opi'];
 const STCLS = {   // Status-Klassen der Dämonen
@@ -385,45 +385,45 @@ const IT = {
   benzo: { cat: 'main', k: 'downer', r: 0, name: 'Benzo Blaster', ui: 'benzo', d: 'Tabletten auf 2 Ziele, baut Sedierung auf.' },
   joint: { cat: 'main', k: 'weed', r: 1, name: 'Joint Rifle', ui: 'joint', d: 'Durchschlag und Glut-Schaden.' },
   traube: { cat: 'main', k: 'alk', r: 1, name: 'Traube Minigun', ui: 'traube', d: 'Traubenhagel mit Tox-Schaden.' },
-  champ: { cat: 'main', k: 'alk', r: 2, name: 'Champagne Jet', ui: 'champ', d: 'Druckstrahl auf kurze Distanz, stößt Dämonen zurück.' },
+  champ: { cat: 'main', k: 'alk', r: 2, name: 'Champagne Jet', ui: 'champ', d: 'Schaumfontäne nach beiden Seiten: trifft alle Dämonen an der Barrikade.' },
   railgun: { cat: 'main', k: 'stim', r: 2, name: 'Crystal Railgun', ui: 'railgun', d: 'Strahl durch alle Dämonen einer Linie.' },
-  prism: { cat: 'main', k: 'psy', r: 2, name: 'LSD Prism Gun', ui: 'prism', d: 'Drei Regenbogen-Strahlen, verwirren Dämonen.' },
+  prism: { cat: 'main', k: 'psy', r: 2, name: 'LSD Prism Gun', ui: 'prism', d: 'Drei Regenbogen-Strahlen mit Durchschlag: Alkohol, Cannabis, Stims auf einmal. Verwirren Dämonen.' },
   dab: { cat: 'main', k: 'weed', r: 3, name: 'Dab Railgun', ui: 'dab', d: 'Glutstrahl: brennt und baut stark Cannabis auf.' },
   // Wurfwaffen
   bottle: { cat: 'throw', k: 'alk', r: 0, name: 'Bierflasche', ui: 'bottle', d: 'Splitter und Blutung im Umkreis.' },
   rumcola: { cat: 'throw', k: 'alk', r: 0, name: 'Rum-Cola-Dose', ui: 'rumcola', d: 'Spritzwolke: Dämonen laufen verwirrt.' },
   molotov: { cat: 'throw', k: 'alk', r: 1, name: 'Molotov', ui: 'molotov', d: 'Brandfläche für 4 s.' },
-  hotbox: { cat: 'throw', k: 'weed', r: 1, name: 'Hotbox Granate', ui: 'hotbox', d: 'Rauchkuppel: Dämonen verlieren dich.' },
-  shards: { cat: 'throw', k: 'stim', r: 2, name: 'Crystal Shards', ui: 'shards', d: 'Splitter springen auf 3 weitere Dämonen.' },
+  hotbox: { cat: 'throw', k: 'weed', r: 1, name: 'Hotbox Granate', ui: 'hotbox', d: 'Rauchwolken-Treffer, dann Kuppel: Dämonen verlieren dich.' },
+  shards: { cat: 'throw', k: 'stim', r: 2, name: 'Crystal Shards', ui: 'shards', d: 'Splitter springen auf bis zu 5 weitere Dämonen.' },
   pilz: { cat: 'throw', k: 'psy', r: 2, name: 'Pilz-Granate', ui: 'pilz', d: 'Trip-Wolke: Dämonen darin greifen sich gegenseitig an.' },
-  mdma: { cat: 'throw', k: 'stim', r: 3, name: 'MDMA Bomb', ui: 'mdma', d: 'Herzwolke: Dämonen verlieren die Lust anzugreifen.' },
+  mdma: { cat: 'throw', k: 'stim', r: 3, name: 'MDMA Bomb', ui: 'mdma', d: 'Explodiert, Herzwolke: Dämonen verlieren die Lust anzugreifen und nehmen +35 % Schaden.' },
   // Crew
   mia: { cat: 'crew', k: 'alk', r: 0, name: 'Mia „Last Call“', ui: 'mia', dealer: 'Liquor Kingdom', d: 'Rollt Bierfässer, Bierfluss bremst. 3★: zwei Fässer.' },
-  vapor: { cat: 'crew', k: 'nic', r: 0, name: 'Vapor', ui: 'vapor', dealer: 'Cloud Nine', d: 'Kippen-Darts im Schnellfeuer, Nebelwand blockiert Sicht. 3★: Nebel doppelt so lang.' },
+  vapor: { cat: 'crew', k: 'nic', r: 0, name: 'Vapor', ui: 'vapor', dealer: 'Cloud Nine', d: 'Glühende Kippen-Darts im Schnellfeuer, Nebelwand blockiert Sicht. 3★: Doppel-Darts, Nebel doppelt so lang.' },
   dread: { cat: 'crew', k: 'weed', r: 1, name: 'Dread', ui: 'dread', dealer: 'Ganja Farm', d: 'Bong Cloud Bazooka: Rauch-AoE, Couchlock. 3★: Doppelschuss.' },
-  doc: { cat: 'crew', k: 'downer', r: 2, name: 'Doc Purple', ui: 'doc', dealer: 'Purple Pharmacy', d: 'Pillen und Lean-Welle bauen Downer auf, heilt nach jeder Welle. 3★: Triple Sedation heilt MH.' },
+  doc: { cat: 'crew', k: 'downer', r: 2, name: 'Doc Purple', ui: 'doc', dealer: 'Purple Pharmacy', d: 'Pillen und Lean-Welle bauen Downer auf, heilt nach jeder Welle. 3★: drei Pillen, Triple Sedation heilt MH.' },
   jefe: { cat: 'crew', k: 'stim', r: 3, name: 'El Jefe', ui: 'jefe', dealer: 'White Empire', d: 'Fat Line Bazooka: riesiger Strahl, +2 Kronen pro Welle. 3★: Strahl löst Overdrive aus.' },
   // Boosts
-  kette: { cat: 'boost', k: 'neutral', r: 0, name: 'Goldkette', ui: 'chain', d: '+20 % Kronen.' },
+  kette: { cat: 'boost', k: 'neutral', r: 0, name: 'Goldkette', ui: 'chain', d: '+35 % Kronen aus Kills.' },
   armband: { cat: 'boost', k: 'neutral', r: 0, name: 'Krankenhaus-Armband', ui: 'band', d: '+25 max. HP.' },
-  phones: { cat: 'boost', k: 'neutral', r: 0, name: 'Kopfhörer', ui: 'phones', d: '+0,5 Mental Health pro Sekunde.' },
-  energy: { cat: 'boost', k: 'stim', r: 0, name: 'Energy Drink', ui: 'can', d: '+10 % Feuerrate für dich und die Crew.' },
-  lighter: { cat: 'boost', k: 'nic', r: 0, name: 'Feuerzeug', ui: 'lighter', d: '+30 % Brand- und Glutschaden.' },
+  phones: { cat: 'boost', k: 'neutral', r: 0, name: 'Kopfhörer', ui: 'phones', d: '+15 max. MH und +1 Mental Health pro Sekunde.' },
+  energy: { cat: 'boost', k: 'stim', r: 1, name: 'Energy Drink', ui: 'can', d: '+10 % Feuerrate für dich und die Crew.' },
+  lighter: { cat: 'boost', k: 'nic', r: 0, name: 'Feuerzeug', ui: 'lighter', d: '+50 % Brand- und Glutschaden (Molotov, Joint, Dab).' },
   grinder: { cat: 'boost', k: 'weed', r: 0, name: 'Grinder', ui: 'grinder', d: 'Rauchwolken +20 % größer.' },
-  pregabalin: { cat: 'boost', k: 'downer', r: 1, name: 'Pregabalin', ui: 'pregabalin', d: 'Downer-Kombos werden „Critical“ (1,45× / 1,70×).' },
+  pregabalin: { cat: 'boost', k: 'downer', r: 1, name: 'Pregabalin', ui: 'pregabalin', d: '+20 % Benzo- und Opioid-Aufbau. Downer-Kombos werden „Critical“ (1,45× / 1,70×).' },
   piggy: { cat: 'boost', k: 'neutral', r: 1, name: 'Sparschwein', ui: 'piggy', d: 'Zinsen bis +10 statt +5.' },
-  happyhour: { cat: 'boost', k: 'alk', r: 1, name: 'Happy-Hour-Karte', ui: 'card', d: '+25 % Alkohol-Statusaufbau.' },
+  happyhour: { cat: 'boost', k: 'alk', r: 1, name: 'Happy-Hour-Karte', ui: 'card', d: '+40 % Alkohol-Statusaufbau.' },
   zweitehand: { cat: 'boost', k: 'neutral', r: 2, name: 'Zweite Hand', ui: 'glove', d: 'Zwei Hauptwaffen gleichzeitig.' },
-  stammkunde: { cat: 'boost', k: 'neutral', r: 2, name: 'Stammkunde', ui: 'vip', d: 'Rerolls kosten 1 Krone, seltenere Angebote.' },
-  drittesauge: { cat: 'boost', k: 'psy', r: 3, name: 'Drittes Auge', ui: 'eye', d: '+1 Angebot pro Shop. Paranoia-Treffer kosten halb so viel MH.' },
-  krone: { cat: 'boost', k: 'neutral', r: 3, name: 'Die Krone', ui: 'krone', d: 'Jede Kombo explodiert. +1 Boost-Platz.' },
+  stammkunde: { cat: 'boost', k: 'neutral', r: 2, name: 'Stammkunde', ui: 'vip', d: 'Rerolls kosten 1 Krone, deutlich seltenere Angebote, alles 15 % billiger.' },
+  drittesauge: { cat: 'boost', k: 'psy', r: 3, name: 'Drittes Auge', ui: 'eye', d: '+1 Angebot pro Shop, erster Reroll gratis. Paranoia kommt halb so oft und kostet halb so viel MH.' },
+  krone: { cat: 'boost', k: 'neutral', r: 3, name: 'Die Krone', ui: 'krone', d: '+20 % Schaden für alles. Jede Kombo explodiert. +1 Boost-Platz.' },
   // Notfall
   mutshot: { cat: 'emer', k: 'alk', r: 0, name: 'Mut-Shot', ui: 'shot', peak: 10, after: 20, d: 'Peak 10 s: +40 % Schaden, mehr Streuung, +25 % erlittener Schaden. Danach Kater: 20 s keine MH-Regeneration.' },
   beruhig: { cat: 'emer', k: 'downer', r: 0, name: 'Beruhigungstablette', ui: 'benzo', peak: 0.1, after: 12, d: 'Sofort +50 MH, beendet einen Breakdown. Danach 12 s Sedation: −25 % Feuerrate.' },
   kippe: { cat: 'emer', k: 'nic', r: 0, name: 'Zigarettenpause', ui: 'smokebreak', peak: 0.1, after: 0, d: 'Langeweile auf 0, +15 MH. Keine Nachwirkung.' },
   pille: { cat: 'emer', k: 'neutral', r: 0, name: 'Unbekannte Pille', ui: 'pill0', d: 'Zufälliger Effekt, gut oder schlecht. Nach der ersten Einnahme bekannt.' },
   blunt: { cat: 'emer', k: 'weed', r: 1, name: 'Big Blunt', ui: 'blunt', peak: 6, after: 10, d: 'Peak 6 s: Zeitlupe für alle Dämonen. Danach 10 s Couchlock: Wurf-Abklingzeit doppelt.' },
-  overdrive: { cat: 'emer', k: 'stim', r: 1, name: 'Overdrive-Spritze', ui: 'syringe', peak: 8, after: 15, d: 'Peak 8 s: doppelte Feuerrate, Würfe ohne Abklingzeit. Danach Crash: 15 s −40 % Feuerrate, Zittern.' },
+  overdrive: { cat: 'emer', k: 'stim', r: 1, name: 'Overdrive-Spritze', ui: 'syringe', peak: 10, after: 12, d: 'Peak 10 s: doppelte Feuerrate, Würfe ohne Abklingzeit. Danach Crash: 12 s −25 % Feuerrate, Zittern.' },
   lean: { cat: 'emer', k: 'downer', r: 2, name: 'Lean-Becher', ui: 'lean', peak: 15, after: 15, d: 'Peak 15 s: kein HP-Schaden. Danach Nodding: Waffen setzen alle 2 s kurz aus.' },
   piltrip: { cat: 'emer', k: 'psy', r: 3, name: 'Pilz-Trip', ui: 'psyche', peak: 12, after: 20, d: 'Peak 12 s: Dämonen halten sich gegenseitig für Feinde. Danach 20 s verzerrte Sicht.' },
   zweiteluft: { cat: 'emer', k: 'downer', r: 3, name: 'Zweite Luft', ui: 'wing', d: 'Löst automatisch aus: Bei 0 HP stehst du mit 40 % wieder auf. Danach −20 max. HP für die Nacht.' },
@@ -431,8 +431,8 @@ const IT = {
 const PILLS = [
   { k: 'heal', name: 'Heil-Pille', d: '+30 HP', good: 1 }, { k: 'calm', name: 'Ruhe-Pille', d: '+40 MH', good: 1 },
   { k: 'couch', name: 'Couch-Pille', d: 'Alle Dämonen 4 s Couchlock', good: 1 }, { k: 'gold', name: 'Gold-Pille', d: 'Doppelte Kronen bis Wellenende', good: 1 },
-  { k: 'speed', name: 'Speed-Pille', d: '6 s doppelte Feuerrate, dann 8 s Crash', good: 1 }, { k: 'bored', name: 'Öde Pille', d: 'Langeweile +40', good: 0 },
-  { k: 'horror', name: 'Horror-Pille', d: '3 Paranoia-Dämonen tauchen auf', good: 0 }, { k: 'hurt', name: 'Bittere Pille', d: '−15 HP', good: 0 },
+  { k: 'speed', name: 'Speed-Pille', d: '6 s doppelte Feuerrate, dann 8 s Crash', good: 1 }, { k: 'luck', name: 'Glücks-Pille', d: '+6 Kronen', good: 1 },
+  { k: 'horror', name: 'Horror-Pille', d: '2 Paranoia-Dämonen tauchen auf', good: 0 }, { k: 'hurt', name: 'Bittere Pille', d: '−8 HP', good: 0 },
 ];
 const PERKS = [
   { k: 'dmg', name: '+8 % Schaden' }, { k: 'rate', name: '+8 % Feuerrate' }, { k: 'hp', name: '+12 max. HP' }, { k: 'mh', name: '+12 max. MH' },
@@ -530,7 +530,7 @@ function playerMods() {
     if (b.id === 'mutshot') { if (b.phase === 'peak') { m.dmg *= 1 + 0.4 * s; m.spread += 0.12; m.taken *= 1.25; } else m.mhRegenZero = true; }
     if (b.id === 'beruhig' && b.phase === 'after') m.fire *= 1 - 0.25 * b.aft;
     if (b.id === 'blunt') { if (b.phase === 'peak') m.slowAll *= 1 - 0.75 * s; else m.throwCd *= 1 + b.aft; }
-    if (b.id === 'overdrive' || b.id === 'pillspeed' || b.id === 'stimkill') { if (b.phase === 'peak') { m.fire *= 1 + s; m.throwCd *= 0.15; } else { m.fire *= 1 - 0.4 * b.aft; m.spread += 0.12; } }
+    if (b.id === 'overdrive' || b.id === 'pillspeed' || b.id === 'stimkill') { if (b.phase === 'peak') { m.fire *= 1 + s; m.throwCd *= 0.15; } else { m.fire *= 1 - 0.25 * b.aft; m.spread += 0.12; } }
     if (b.id === 'lean') { if (b.phase === 'peak') m.noHp = true; else m.nodding = true; }
     if (b.id === 'piltrip') { if (b.phase === 'peak') m.charmAll = true; else m.wobble = true; }
   }
@@ -571,7 +571,7 @@ function spawnWeights() {
   w.stress = 1.3;
   if (t > 25) {
     w.uebermut = 2.6 * gss(h, 85, 18); w.pain = 2.6 * gss(h, 30, 18);
-    w.anxiety = 2.6 * gss(m, 65, 16); w.paranoia = 2.6 * gss(m, 35, 16) * (syn('psy', 2) ? 0.5 : 1);
+    w.anxiety = 2.6 * gss(m, 65, 16); w.paranoia = 2.6 * gss(m, 35, 16) * (syn('psy', 2) ? 0.5 : 1) * (G.boosts.includes('drittesauge') ? 0.5 : 1);
   }
   if (G.wave >= 3) w.traegheit = 0.12 + 0.7 * Math.exp(-((h - 30) ** 2 + (m - 30) ** 2) / (2 * 22 * 22));
   if (G.wave >= 3) w.depression = 0.3 + (G.wave >= 6 ? 0.3 : 0);
@@ -628,7 +628,8 @@ function build(e, cls, amt, src) {
   let n = 0; for (const c of DOWNERS) if (e.st[c] >= 25) n++;
   let mult = 1 + 0.1 * (G.perks.status || 0);
   if (DOWNERS.includes(cls) && n >= 2) mult *= G.boosts.includes('pregabalin') ? (n === 3 ? 1.7 : 1.45) : (n === 3 ? 1.5 : 1.25);
-  if (cls === 'alk' && G.boosts.includes('happyhour')) mult *= 1.25;
+  if (cls === 'alk' && G.boosts.includes('happyhour')) mult *= 1.4;
+  if ((cls === 'benzo' || cls === 'opi') && G.boosts.includes('pregabalin')) mult *= 1.2;
   const res = e.def.rank === 'boss' ? 0.25 : e.def.rank === 'elite' ? 0.6 : 1;
   e.st[cls] = Math.min(100, e.st[cls] + amt * mult * res);
   if (src) e.lastSrc = src;
@@ -703,7 +704,8 @@ function damage(e, dmg, cls, silent, col, src) {
   if (e.dead) return;
   const a = attrs(e), pm = G._pm || { dmg: 1 };
   let d = dmg * (1 + 0.08 * Math.max(0, a[3])) * 1.15 * pm.dmg;
-  if (e.euph > 0 && has('mdma')) d *= 1.2;
+  if (G.boosts.includes('krone')) d *= 1.2;
+  if (e.euph > 0 && has('mdma')) d *= 1.35;
   if (cls) { const k = ST2KL[cls] || cls; if (G.tol[k]) d *= Math.max(0.5, 1 - 0.1 * G.tol[k]); }
   e.hp -= d; if (d >= 3) e.flash = 0.06;
   const s = src || 'combo'; G.dmgBy[s] = (G.dmgBy[s] || 0) + Math.min(d, e.hp + d); G.waveDmgBy[s] = (G.waveDmgBy[s] || 0) + Math.min(d, e.hp + d);
@@ -719,7 +721,7 @@ function kill(e) {
   G.killLog.push(G.t);
   G.boredom = clamp(G.boredom - (e.type === 'langeweile' ? 6 : 1.5), 0, 100);
   gainXp(e.def.xp);
-  let kr = e.def.kr * 0.35 * G.D.kr * (1 + (G.boosts.includes('kette') ? 0.2 : 0) + 0.1 * (G.perks.kronen || 0)) * (G.goldPill ? 2 : 1);
+  let kr = e.def.kr * 0.35 * G.D.kr * (1 + (G.boosts.includes('kette') ? 0.35 : 0) + 0.1 * (G.perks.kronen || 0)) * (G.goldPill ? 2 : 1);
   G.krAcc = (G.krAcc || 0) + kr; const whole = Math.floor(G.krAcc); G.krAcc -= whole;
   if (whole > 0) { G.kr += whole; G.waveKr += whole; const c = center(e); num(c.x, c.y - 14, '+' + whole, '#ffc83c', 0.75); }
   if (syn('stim', 4) && rnd() < 0.05) addBuff('stimkill', 3, syn('stim', 6) ? 0 : 3, 1);
@@ -765,31 +767,31 @@ function beam(from, tgt, dmg, cls, amt, col, src, extra) {
 }
 const MAINF = {   // returns cooldown
   speedline(l, m, src) { const t = nearest(); if (!t) return 0.3; const v = aimAt(t, m, 260); shoot({ x: m.x, y: m.y, ...v, spr: 'powder', dmg: 14 * lv(l), cls: 'stim', amt: 9, col: '#e2fcff', src }); return 0.5 * cdl(l); },
-  korken(l, m, src) { const t = nearest(); if (!t) return 0.2; for (let i = 0; i < (l >= 5 ? 2 : 1); i++) { const v = aimAt(t, { x: m.x, y: m.y + i * 3 }, 220, 0.05); shoot({ x: m.x, y: m.y + i * 3, ...v, spr: 'cork', dmg: 5 * lv(l), cls: 'alk', amt: 5, stunC: 0.06 + 0.02 * l, col: '#e0962c', src }); } return 0.22 * cdl(l, 0.05); },
+  korken(l, m, src) { const t = nearest(); if (!t) return 0.2; for (let i = 0; i < (l >= 5 ? 2 : 1); i++) { const v = aimAt(t, { x: m.x, y: m.y + i * 3 }, 220, 0.05); shoot({ x: m.x, y: m.y + i * 3, ...v, spr: 'cork', dmg: 6 * lv(l), cls: 'alk', amt: 6, stunC: 0.06 + 0.02 * l, col: '#e0962c', src }); } return 0.22 * cdl(l, 0.05); },
   benzo(l, m, src) { const used = new Set(); for (let i = 0; i < 2 + (l >= 4 ? 1 : 0); i++) { const t = nearest(e => !used.has(e)); if (!t) break; used.add(t); const v = aimAt(t, m, 190, 0.02); shoot({ x: m.x, y: m.y, ...v, spr: 'pill', dmg: 7 * lv(l), cls: 'benzo', amt: 24 + 4 * l, col: '#dfe4f6', src }); } return 0.9 * cdl(l); },
-  joint(l, m, src) { const t = nearest(); if (!t) return 0.5; const v = aimAt(t, m, 150, 0.03); shoot({ x: m.x, y: m.y, ...v, spr: 'joint', dmg: 14 * lv(l), cls: 'weed', amt: 16, pierce: 2 + Math.floor(l / 2), burn: 4, col: '#b0ff32', src }); return 1.5 * cdl(l); },
+  joint(l, m, src) { const t = nearest(); if (!t) return 0.5; const v = aimAt(t, m, 170, 0.03); shoot({ x: m.x, y: m.y, ...v, spr: 'joint', dmg: 20 * lv(l), cls: 'weed', amt: 18, pierce: 2 + Math.floor(l / 2), burn: 5, col: '#b0ff32', src }); return 1.5 * cdl(l); },
   traube(l, m, src) { const t = nearest(); if (!t) return 0.5; for (let i = 0; i < 5 + l; i++) { const v = aimAt(t, m, rr(170, 210), 0.22); shoot({ x: m.x, y: m.y, ...v, spr: 'grape', dmg: 4.5 * lv(l, 0.25), cls: 'alk', amt: 3, tox: 3 + l * 0.5, col: '#c080ff', src }); } return 1.1 * cdl(l); },
   champ(l, m, src) {
-    const t = nearest(); if (!t) return 0.4; const s = Math.sign(t.x - CX()) || 1; G.face = s;
-    for (const e of alive()) { if (Math.sign(e.x - CX()) !== s || Math.abs(e.x - m.x) > 80 + 6 * l) continue; damage(e, 16 * lv(l), 'alk', false, '#fff4d8', src); build(e, 'alk', 12, src); if (e.def.rank !== 'boss') e.knock = s * 8; }
-    fx({ k: 'spr', s: 'foam', x: m.x + s * 20, y: m.y + 2, dur: 0.25, flip: s < 0 }); fx({ k: 'spr', s: 'foam', x: m.x + s * 46, y: m.y + 4, dur: 0.3, flip: s < 0 });
-    hooks.sfx('wave'); return 1.5 * cdl(l);
+    const R = 120 + 6 * l; const hits = alive().filter(e => Math.abs(e.x - CX()) <= R); if (!hits.length) return 0.15;
+    for (const e of hits) { const s = Math.sign(e.x - CX()) || 1; damage(e, 19 * lv(l), 'alk', false, '#fff4d8', src); build(e, 'alk', 12, src); if (e.def.rank !== 'boss') e.knock = s * 3; }
+    for (const s of [-1, 1]) { fx({ k: 'spr', s: 'foam', x: CX() + s * 34, y: m.y + 2, dur: 0.25, flip: s < 0 }); fx({ k: 'spr', s: 'foam', x: CX() + s * 60, y: m.y + 4, dur: 0.3, flip: s < 0 }); }
+    hooks.sfx('wave'); return 1.3 * cdl(l);
   },
-  railgun(l, m, src) { const t = nearest(); if (!t) return 0.5; G.face = beam(m, t, 34 * lv(l), 'stim', 22, '#78ecff', src); hooks.sfx('zap'); return 2.4 * cdl(l); },
-  prism(l, m, src) { const t = nearest(); if (!t) return 0.4; const cols = ['#ff5a64', '#b0ff32', '#78ecff']; for (let i = 0; i < 3; i++) { const v = aimAt(t, m, 210, 0.16); shoot({ x: m.x, y: m.y, ...v, spr: 'powder', dmg: 9 * lv(l), col: cols[i], confuse: 0.15, src, tint: cols[i] }); } return 0.8 * cdl(l); },
-  dab(l, m, src) { const t = nearest(); if (!t) return 0.6; G.face = beam(m, t, 30 * lv(l), 'weed', 30, '#ffc83c', src, { burn: 6 * (G.boosts.includes('lighter') ? 1.3 : 1), w: 6 }); hooks.sfx('zap'); return 2.2 * cdl(l); },
+  railgun(l, m, src) { const t = nearest(); if (!t) return 0.5; G.face = beam(m, t, 38 * lv(l), 'stim', 24, '#78ecff', src); hooks.sfx('zap'); return 1.6 * cdl(l); },
+  prism(l, m, src) { const t = nearest(); if (!t) return 0.4; const cols = ['#ff5a64', '#b0ff32', '#78ecff']; for (let i = 0; i < 3; i++) { const v = aimAt(t, m, 230, 0.09); shoot({ x: m.x, y: m.y, ...v, spr: 'powder', dmg: 13 * lv(l, 0.4), pierce: 1, cls: ['alk', 'weed', 'stim'][i], amt: 7, col: cols[i], confuse: 0.15, src, tint: cols[i] }); } return 0.8 * cdl(l); },
+  dab(l, m, src) { const t = nearest(); if (!t) return 0.6; G.face = beam(m, t, 36 * lv(l), 'weed', 32, '#ffc83c', src, { burn: 7 * (G.boosts.includes('lighter') ? 1.5 : 1), w: 6 }); hooks.sfx('zap'); return 1.5 * cdl(l); },
 };
 const CREWF = {
   mia(c, p, src) {
     const s3 = c.l >= 3; const sides = s3 ? [-1, 1] : [cside()];
-    for (const s of sides) G.proj.push({ k: 'keg', x: p.x + s * 10, y: 170, vx: s * 80, vy: 0, spr: 'keg', dmg: 26 * lv(c.l, 0.4), hit: new Set(), life: 6, pierce: 99, puddleT: 0, rot: 0, src });
+    for (const s of sides) G.proj.push({ k: 'keg', x: p.x + s * 10, y: 170, vx: s * 80, vy: 0, spr: 'keg', dmg: 22 * lv(c.l, 0.35), hit: new Set(), life: 6, pierce: 99, puddleT: 0, rot: 0, src });
     hooks.sfx('throw'); return 6.5 - 0.8 * (c.l - 1);
   },
   vapor(c, p, src) {
-    c.fog = (c.fog ?? 4) - 0.38;
-    if (c.fog <= 0) { c.fog = 9; const s = cside(); G.zones.push({ k: 'fog', x: CX() + s * 95, y: 160, r: 50, t: 0, dur: c.l >= 3 ? 6 : 3, src }); }
+    c.fog = (c.fog ?? 3) - 0.34;
+    if (c.fog <= 0) { c.fog = 7; const s = cside(); G.zones.push({ k: 'fog', x: CX() + s * 95, y: 160, r: 50, t: 0, dur: c.l >= 3 ? 6 : 3, src }); }
     const t = ctg(p); if (!t) return 0.4; const v = aimAt(t, { x: p.x, y: p.y - 24 }, 230, 0.06);
-    shoot({ x: p.x, y: p.y - 24, ...v, spr: 'joint', dmg: 5 * lv(c.l, 0.3), col: '#e8e8f0', src }); return 0.38;
+    for (let i = 0; i < (c.l >= 3 ? 2 : 1); i++) shoot({ x: p.x, y: p.y - 24 + i * 3, ...v, spr: 'joint', dmg: 6 * lv(c.l, 0.45), col: '#e8e8f0', src }); return 0.4;
   },
   dread(c, p, src) {
     const t = cden(); if (!t) return 0.8;
@@ -797,19 +799,19 @@ const CREWF = {
       const e = i === 0 ? t : (alive().find(o => Math.sign(o.x - CX()) !== Math.sign(t.x - CX())) || t);
       G.throws.push({ x0: p.x + (Math.sign(e.x - p.x) || 1) * 30, y0: p.y - 24, x1: e.x, y1: e.y - 10, t: 0, dur: 0.4, spr: 'smoke', small: 1, kind: 'bong', l: c.l, src });
     }
-    hooks.sfx('boom'); return 4.2 - 0.6 * (c.l - 1);
+    hooks.sfx('boom'); return 3.6 - 0.5 * (c.l - 1);
   },
   doc(c, p, src) {
     c.wave = (c.wave ?? 2) - 1;
-    if (c.wave <= 0) { c.wave = 4.5; const s = cside(); G.proj.push({ k: 'lean', x: p.x + s * 14, y: 158, vx: s * 120, vy: 0, spr: 'lean', dmg: 10 * lv(c.l, 0.4), cls: 'opi', amt: 32, hit: new Set(), life: 3, pierce: 999, src }); hooks.sfx('wave'); }
+    if (c.wave <= 0) { c.wave = 3.5; const s = cside(); G.proj.push({ k: 'lean', x: p.x + s * 14, y: 158, vx: s * 120, vy: 0, spr: 'lean', dmg: 14 * lv(c.l, 0.5), cls: 'opi', amt: 36, hit: new Set(), life: 3, pierce: 999, src }); hooks.sfx('wave'); }
     const used = new Set();
-    for (let i = 0; i < 2; i++) { const t = (G._cs && nearest(e => !used.has(e) && Math.sign(e.x - CX()) === G._cs, p.x)) || nearest(e => !used.has(e), p.x); if (!t) break; used.add(t); const v = aimAt(t, { x: p.x + 8, y: p.y - 26 }, 180, 0.02); shoot({ x: p.x + 8, y: p.y - 26, ...v, spr: 'pill', dmg: 6 * lv(c.l, 0.4), cls: 'benzo', amt: 22, col: '#dfe4f6', src }); }
+    for (let i = 0; i < (c.l >= 3 ? 3 : 2); i++) { const t = (G._cs && nearest(e => !used.has(e) && Math.sign(e.x - CX()) === G._cs, p.x)) || nearest(e => !used.has(e), p.x); if (!t) break; used.add(t); const v = aimAt(t, { x: p.x + 8, y: p.y - 26 }, 180, 0.02); shoot({ x: p.x + 8, y: p.y - 26, ...v, spr: 'pill', dmg: 9 * lv(c.l, 0.5), cls: 'benzo', amt: 26, col: '#dfe4f6', src }); }
     return 1.0;
   },
-  jefe(c, p, src) { const t = ctg(p); if (!t) return 1; beam({ x: p.x + (Math.sign(t.x - p.x) || 1) * 34, y: p.y - 22 }, t, 60 * lv(c.l, 0.4), 'stim', 30, '#e2fcff', src, { w: 9, od: c.l >= 3 }); hooks.sfx('zap'); G.shake = Math.max(G.shake, 0.1); return 6 - (c.l - 1); },
+  jefe(c, p, src) { const t = ctg(p); if (!t) return 1; beam({ x: p.x + (Math.sign(t.x - p.x) || 1) * 34, y: p.y - 22 }, t, 85 * lv(c.l, 0.5), 'stim', 30, '#e2fcff', src, { w: 9, od: c.l >= 3 }); hooks.sfx('zap'); G.shake = Math.max(G.shake, 0.1); return 4.6 - 0.8 * (c.l - 1); },
 };
 const THROWS = {
-  bottle: { cd: 1.1 }, rumcola: { cd: 1.4 }, molotov: { cd: 2.2 }, hotbox: { cd: 6 }, shards: { cd: 1.6 }, pilz: { cd: 5 }, mdma: { cd: 6 },
+  bottle: { cd: 1.1 }, rumcola: { cd: 1.4 }, molotov: { cd: 1.6 }, hotbox: { cd: 3.5 }, shards: { cd: 1.3 }, pilz: { cd: 4 }, mdma: { cd: 3 },
 };
 function throwSprite(id) { return { bottle: 'bottle', rumcola: 'can_s', molotov: 'molo', hotbox: 'hotbox_s', shards: 'crystal', pilz: 'pilz_s', mdma: 'mdma_s' }[id] || 'bottle'; }
 function tryThrow(gx, gy) {
@@ -824,16 +826,16 @@ function landThrow(o) {
   const L = o.l || 1, src = o.src, X = o.x1, Y = o.y1;
   const inR = (e, r) => Math.hypot(e.x - X, (e.y - Y) * 1.8) < r;
   switch (o.kind) {
-    case 'thr_bottle': for (const e of alive()) if (inR(e, 24 * lv(L, 0.08))) { damage(e, 18 * lv(L, 0.3), 'alk', false, '#ffc83c', src); build(e, 'alk', 26, src); e.dots.push({ k: 'bleed', dps: 4, t: 3, src }); } fx({ k: 'spr', s: 'shards', x: X, y: Y - 4, dur: 0.4 }); hooks.sfx('glass'); break;
+    case 'thr_bottle': for (const e of alive()) if (inR(e, 24 * lv(L, 0.08))) { damage(e, 14 * lv(L, 0.35), 'alk', false, '#ffc83c', src); build(e, 'alk', 22, src); e.dots.push({ k: 'bleed', dps: 3, t: 3, src }); } fx({ k: 'spr', s: 'shards', x: X, y: Y - 4, dur: 0.4 }); hooks.sfx('glass'); break;
     case 'thr_rumcola': for (const e of alive()) if (inR(e, 30 * lv(L, 0.08))) { damage(e, 10 * lv(L, 0.3), 'alk', false, '#ffc83c', src); build(e, 'alk', 20, src); e.lost = Math.max(e.lost, 3); } G.zones.push({ k: 'spritz', x: X, y: Y, r: 30, t: 0, dur: 0.8 }); hooks.sfx('glass'); break;
-    case 'thr_molotov': G.zones.push({ k: 'fire', x: X, y: Y, r: 24 * lv(L, 0.08), t: 0, dur: 4, dps: 8 * lv(L, 0.3) * (G.boosts.includes('lighter') ? 1.3 : 1), src }); hooks.sfx('glass'); break;
-    case 'thr_hotbox': G.zones.push({ k: 'dome', x: X, y: Y, r: smokeR(40 * lv(L, 0.08)), t: 0, dur: 4 + 0.5 * L, src }); hooks.sfx('boom'); break;
-    case 'thr_shards': { let tgt = alive().filter(e => inR(e, 26)).sort((a, b) => Math.hypot(a.x - X, a.y - Y) - Math.hypot(b.x - X, b.y - Y))[0]; const hit = new Set(); let d = 24 * lv(L, 0.3);
-      for (let i = 0; i < 4 && tgt; i++) { hit.add(tgt); damage(tgt, d, 'stim', false, '#78ecff', src); build(tgt, 'stim', 15, src); tgt.dots.push({ k: 'bleed', dps: 3, t: 3, src }); const from = center(tgt); const nx = nearest(e => !hit.has(e) && Math.abs(e.x - tgt.x) < 60, tgt.x); if (nx) { const to = center(nx); G.beams.push({ x0: from.x, y0: from.y, x1: to.x, y1: to.y, t: 0, dur: 0.2, col: '#78ecff', w: 2 }); } tgt = nx; d *= 0.7; }
+    case 'thr_molotov': for (const e of alive()) if (inR(e, 26)) { damage(e, 10 * lv(L, 0.4), 'alk', false, '#ff8818', src); build(e, 'alk', 18, src); } G.zones.push({ k: 'fire', x: X, y: Y, r: 28 * lv(L, 0.08), t: 0, dur: 5, dps: 13 * lv(L, 0.4) * (G.boosts.includes('lighter') ? 1.5 : 1), src }); hooks.sfx('glass'); break;
+    case 'thr_hotbox': for (const e of alive()) if (inR(e, smokeR(40))) { damage(e, 16 * lv(L, 0.35), 'weed', false, '#b0ff32', src); build(e, 'weed', 30, src); } G.zones.push({ k: 'dome', x: X, y: Y, r: smokeR(40 * lv(L, 0.08)), t: 0, dur: 4 + 0.5 * L, src }); hooks.sfx('boom'); break;
+    case 'thr_shards': { let tgt = alive().filter(e => inR(e, 26)).sort((a, b) => Math.hypot(a.x - X, a.y - Y) - Math.hypot(b.x - X, b.y - Y))[0]; const hit = new Set(); let d = 28 * lv(L, 0.4);
+      for (let i = 0; i < 4 && tgt; i++) { hit.add(tgt); damage(tgt, d, 'stim', false, '#78ecff', src); build(tgt, 'stim', 15, src); tgt.dots.push({ k: 'bleed', dps: 3, t: 3, src }); const from = center(tgt); const nx = nearest(e => !hit.has(e) && Math.abs(e.x - tgt.x) < 75, tgt.x); if (nx) { const to = center(nx); G.beams.push({ x0: from.x, y0: from.y, x1: to.x, y1: to.y, t: 0, dur: 0.2, col: '#78ecff', w: 2 }); } tgt = nx; d *= 0.88; }
       fx({ k: 'spr', s: 'crystal', x: X, y: Y - 6, dur: 0.35 }); hooks.sfx('zap'); break; }
     case 'thr_pilz': G.zones.push({ k: 'trip', x: X, y: Y, r: 32 * lv(L, 0.08), t: 0, dur: 4 + 0.4 * L, src }); hooks.sfx('boom'); break;
-    case 'thr_mdma': G.zones.push({ k: 'heart', x: X, y: Y - 4, r: 32 * lv(L, 0.08), t: 0, dur: 2.5, l: L, src }); hooks.sfx('boom'); break;
-    case 'bong': { const r = smokeR(26); const dmg = 22 * lv(L, 0.4); for (const e of alive()) if (Math.hypot(e.x - X, (e.y - (Y + 10)) * 1.8) < r + 6) { damage(e, dmg, 'weed', false, '#b0ff32', src); build(e, 'weed', 34, src); } G.zones.push({ k: 'smoke', x: X, y: Y + 10, r, t: 0, dur: 2.2, src }); break; }
+    case 'thr_mdma': for (const e of alive()) if (inR(e, 40)) { damage(e, 40 * lv(L, 0.4), 'stim', false, '#ff8ae0', src); build(e, 'stim', 25, src); } G.zones.push({ k: 'heart', x: X, y: Y - 4, r: 32 * lv(L, 0.08), t: 0, dur: 2.5, l: L, src }); hooks.sfx('boom'); break;
+    case 'bong': { const r = smokeR(28); const dmg = 26 * lv(L, 0.5); for (const e of alive()) if (Math.hypot(e.x - X, (e.y - (Y + 10)) * 1.8) < r + 6) { damage(e, dmg, 'weed', false, '#b0ff32', src); build(e, 'weed', 34, src); } G.zones.push({ k: 'smoke', x: X, y: Y + 10, r, t: 0, dur: 2.2, src }); break; }
   }
 }
 
@@ -869,9 +871,9 @@ function usePill(slot) {
     case 'couch': for (const e of alive()) if (e.def.rank !== 'boss') setOut(e, 'Couchlock'); break;
     case 'gold': G.goldPill = 1; break;
     case 'speed': addBuff('pillspeed', 6, syn('stim', 6) ? 0 : 8); break;
-    case 'bored': G.boredom = clamp(G.boredom + 40, 0, 100); break;
-    case 'horror': for (let i = 0; i < 3; i++) spawn('paranoia', pick([-1, 1])); break;
-    case 'hurt': G.hp -= 15; checkDeath('Bittere Pille'); break;
+    case 'luck': G.kr += 6; break;
+    case 'horror': for (let i = 0; i < 2; i++) spawn('paranoia', pick([-1, 1])); break;
+    case 'hurt': G.hp -= 8; checkDeath('Bittere Pille'); break;
   }
   hooks.banner(p.name.toUpperCase(), p.d, p.good ? 'small' : 'lose');
   return true;
@@ -903,7 +905,7 @@ function update(dt) {
   G.killLog = G.killLog.filter(t => G.t - t < 4);
   G.boredom = clamp(G.boredom + dt * (2.2 - Math.min(2.6, G.killLog.length * 0.55)) * Math.pow(0.85, G.crew.length), 0, 100);
   const stressN = G.enemies.filter(e => !e.dead && e.type === 'stress').length;
-  let reg = 0.8 + (G.boosts.includes('phones') ? 0.5 : 0) + 0.3 * G.crew.length - 0.08 * stressN;
+  let reg = 0.8 + (G.boosts.includes('phones') ? 1 : 0) + 0.3 * G.crew.length - 0.08 * stressN;
   if (syn('weed', 6) && G.zones.some(z => z.k === 'smoke' || z.k === 'dome')) reg += 1;
   if (!pm.mhRegenZero) G.mh = Math.min(G.maxmh, G.mh + dt * Math.max(0, reg));
   if (!G.scars.wunde) G.hp = Math.min(G.maxhp, G.hp + dt * 0.25);
@@ -1015,7 +1017,7 @@ function update(dt) {
         if (p.cls) build(e, p.cls, p.amt || 0, p.src);
         if (p.stunC && rnd() < p.stunC) e.stun = Math.max(e.stun, 0.4);
         if (p.tox) e.dots.push({ k: 'tox', dps: p.tox, t: 3, src: p.src });
-        if (p.burn) e.dots.push({ k: 'burn', dps: p.burn * (G.boosts.includes('lighter') ? 1.3 : 1), t: 3, src: p.src });
+        if (p.burn) e.dots.push({ k: 'burn', dps: p.burn * (G.boosts.includes('lighter') ? 1.5 : 1), t: 3, src: p.src });
         if (p.confuse && rnd() < p.confuse) e.lost = Math.max(e.lost, 2);
         if (p.pierce > 0) p.pierce--; else { p.life = 0; break; }
       }
@@ -1060,8 +1062,9 @@ function dealerRoll() {
   return pick(pool.filter(d => d !== G.shop?.dealer));
 }
 function price(id) {
-  const it = IT[id]; let base = it.cat === 'emer' ? [3, 5, 7, 9][it.r] : [4, 7, 11, 16][it.r] + (it.cat === 'crew' ? 2 : 0);
+  const it = IT[id]; let base = it.cat === 'emer' ? [3, 5, 7, 9][it.r] : [4, 7, 11, 16][it.r] + (it.cat === 'crew' ? 4 : 0);
   base *= 1 + 0.08 * (G.wave - 1);
+  if (G && G.boosts && G.boosts.includes('stammkunde')) base *= 0.85;
   const d = G.shop && G.shop.dealer;
   if (d === 'empire') base *= 1.3;
   if (d === 'pharmacy' && it.cat === 'emer') base *= 0.5;
@@ -1077,7 +1080,7 @@ function buyable(id) {
   return true;
 }
 function rollRarity(minR = 0, boost = 0) {
-  const w = G.wave, luck = 0.06 * (G.perks.luck || 0) + (G.boosts.includes('stammkunde') ? 0.08 : 0) + boost;
+  const w = G.wave, luck = 0.06 * (G.perks.luck || 0) + (G.boosts.includes('stammkunde') ? 0.15 : 0) + boost;
   let p = w <= 3 ? [70, 24, 5, 1] : [50, 32, 14, 4];
   p = p.map((v, i) => v * (i ? 1 + luck * 3 * i : 1 - luck));
   if (G.shop && G.shop.dealer === 'empire') p[3] *= 2;
@@ -1116,10 +1119,10 @@ function openShop() {
   G.shop.packs = packKinds.map(k => ({ k, price: k === 'deal' ? 0 : Math.round(PACKS[k].price * (1 + 0.06 * (G.wave - 1)) * (dealer === 'empire' ? 1.3 : 1)), sold: false }));
   G.nextDealer = G.wave >= NWAVES ? null : dealerRoll();
 }
-function rerollCost() { if (G.shop.dealer === 'ganja' && G.shop.rerolls === 0) return 0; return G.boosts.includes('stammkunde') ? 1 : G.shop.reroll; }
+function rerollCost() { if ((G.shop.dealer === 'ganja' || G.boosts.includes('drittesauge')) && G.shop.rerolls === 0) return 0; return G.boosts.includes('stammkunde') ? 1 : G.shop.reroll; }
 function doReroll() {
   const c = rerollCost(); if (G.kr < c) return false;
-  G.kr -= c; G.shop.rerolls++; if (!(G.shop.dealer === 'ganja' && G.shop.rerolls === 1)) G.shop.reroll++;
+  G.kr -= c; G.shop.rerolls++; if (c > 0) G.shop.reroll++;
   G.shop.offers = G.shop.offers.filter(o => o.locked && !o.sold); rollOffers(); return true;
 }
 // can this item be added right now? returns {ok, why, replace}
@@ -1139,7 +1142,7 @@ function take(id) {
   if (it.cat === 'main') { const m = G.main.find(x => x.id === id); if (m) m.l++; else if (c.replace) { const i = G.main.findIndex(x => x.id === c.replace); G.kr += sellValue('main', c.replace, G.main[i].l); G.main[i] = { id, l: 1 }; } else G.main.push({ id, l: 1 }); }
   else if (it.cat === 'throw') { if (G.thr.id === id) G.thr.l++; else { G.kr += sellValue('throw', G.thr.id, G.thr.l); G.thr = { id, l: 1 }; } }
   else if (it.cat === 'crew') { const cc = crewOf(id); if (cc) cc.l++; else G.crew.push({ id, l: 1 }); }
-  else if (it.cat === 'boost') { G.boosts.push(id); if (id === 'armband') { G.maxhp += 25; G.hp += 25; } }
+  else if (it.cat === 'boost') { G.boosts.push(id); if (id === 'armband') { G.maxhp += 25; G.hp += 25; } if (id === 'phones') { G.maxmh += 15; G.mh += 15; } }
   else if (it.cat === 'emer') { G.emer.push(id); if (id === 'pille') { G.emerPillColors = G.emerPillColors || []; G.emerPillColors.push(Math.floor(rnd() * 8)); } }
   hooks.discover('item', id);
   checkNamed();
@@ -1154,7 +1157,7 @@ function buyOffer(i) {
 function sell(cat, idx) {
   if (cat === 'main') { if (G.main.length <= 1) return false; const m = G.main.splice(idx, 1)[0]; G.kr += sellValue('main', m.id, m.l); }
   else if (cat === 'crew') { const c = G.crew.splice(idx, 1)[0]; G.kr += sellValue('crew', c.id, c.l); }
-  else if (cat === 'boost') { const b = G.boosts[idx]; if (b === 'krone' && G.boosts.length > 5) return false; if (b === 'zweitehand' && G.main.length > 1) return false; G.boosts.splice(idx, 1); G.kr += sellValue('boost', b); if (b === 'armband') { G.maxhp -= 25; G.hp = Math.min(G.hp, G.maxhp); } }
+  else if (cat === 'boost') { const b = G.boosts[idx]; if (b === 'krone' && G.boosts.length > 5) return false; if (b === 'zweitehand' && G.main.length > 1) return false; G.boosts.splice(idx, 1); G.kr += sellValue('boost', b); if (b === 'armband') { G.maxhp -= 25; G.hp = Math.min(G.hp, G.maxhp); } if (b === 'phones') { G.maxmh -= 15; G.mh = Math.min(G.mh, G.maxmh); } }
   else if (cat === 'emer') { const id = G.emer.splice(idx, 1)[0]; if (id === 'pille') G.emerPillColors.splice(G.emer.filter((x, j) => x === 'pille' && j < idx).length, 1); G.kr += sellValue('emer', id); }
   checkNamed(); return true;
 }
