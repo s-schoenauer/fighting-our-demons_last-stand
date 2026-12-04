@@ -47,8 +47,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #scars{display:flex;gap:calc(var(--u)*1.2);flex-wrap:wrap;max-width:calc(var(--u)*70)}
 #scars span{font-family:Silk;font-size:calc(var(--u)*2.8);border:1px solid;padding:0 calc(var(--u)*1.2);background:rgba(8,2,14,.75)}
 .tc{position:absolute;left:50%;top:calc(var(--u)*2);transform:translateX(-50%);text-align:center}
-#wavet{font-family:Silk;font-size:calc(var(--u)*3.4);color:var(--q)}
-#clock{font-family:Marker;font-size:calc(var(--u)*10);line-height:1;color:#fff;text-shadow:0 0 calc(var(--u)*4) var(--pk)}
+#wavet{font-family:Silk;font-size:calc(var(--u)*3.2);color:var(--q);white-space:nowrap}
+#bcont small{display:block;font-family:Silk;font-size:calc(var(--u)*2.8);opacity:.85;margin-top:calc(var(--u)*.5)}
+#clock{font-family:Marker;font-size:calc(var(--u)*8.5);line-height:1;color:#fff;text-shadow:0 0 calc(var(--u)*4) var(--pk)}
 #wprog{width:calc(var(--u)*46);height:calc(var(--u)*1.6);background:rgba(8,2,14,.7);margin:calc(var(--u)*1) auto 0}#wprog div{height:100%;background:var(--pk);box-shadow:0 0 4px var(--pk)}
 #bossbar{display:none;margin-top:calc(var(--u)*1.5);width:calc(var(--u)*110)}#bossbar.on{display:block}
 #bossbar .bar{width:100%;height:calc(var(--u)*4)}#bossb{background:linear-gradient(#ff5a8c,#a0143c)}
@@ -264,7 +265,7 @@ table.ct td{padding:calc(var(--u)*1.2);border-bottom:1px solid rgba(200,160,235,
         <div id="scars"></div>
       </div>
     </div>
-    <div class="tc"><div id="wavet"></div><div id="clock">22:00</div><div id="wprog"><div></div></div><div id="bossbar"><div class="bar"><div id="bossb"></div></div></div></div>
+    <div class="tc"><div id="clock">WELLE 1</div><div id="wavet"></div><div id="wprog"><div></div></div><div id="bossbar"><div class="bar"><div id="bossb"></div></div></div></div>
     <div class="tr"><div class="trrow"><div class="chip"><img id="krimg" class="px" alt=""><b id="kr">0</b></div><div class="chip">LV <b id="lv">1</b></div><button id="bpause" aria-label="Pause">II</button></div><div id="synrow"></div></div>
     <div class="bl" id="loadout"></div>
     <div id="buffs"></div>
@@ -279,7 +280,7 @@ table.ct td{padding:calc(var(--u)*1.2);border-bottom:1px solid rgba(200,160,235,
     <h1>FIGHTING<br><em>OUR</em> DEMONS</h1>
     <div class="tag">LAST STAND</div>
     <div id="diffs"></div>
-    <div class="btns" style="margin-top:calc(var(--u)*3.5)"><button class="btn" id="bstart">NACHT STARTEN</button><button class="btn alt" id="binfo">INFO</button></div>
+    <div class="btns" style="margin-top:calc(var(--u)*3.5)"><button class="btn go" id="bcont" style="display:none"></button><button class="btn" id="bstart">NACHT STARTEN</button><button class="btn alt" id="binfo">INFO</button></div>
     <div id="best"></div>
     <div class="ded">für Luka · von Simon</div>
   </div>
@@ -1230,6 +1231,12 @@ function simulate(seed, opts = {}) {
   try { const s = localStorage.getItem(KEY); if (s) SAVE = Object.assign(SAVE, JSON.parse(s)); } catch (e) {}
   SAVE.seen = Object.assign({ item: {}, dem: {}, named: {} }, SAVE.seen || {}); SAVE.bestBy = SAVE.bestBy || {}; SAVE.unlocked = SAVE.unlocked || 0; SAVE.diff = Math.min(SAVE.diff || 0, SAVE.unlocked);
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
+  const RUNKEY = 'fod_laststand_run_v2';
+  const RUNF = ['diff', 'wave', 't', 'hp', 'maxhp', 'mh', 'maxmh', 'kr', 'krAcc', 'xp', 'lvl', 'next', 'pendingLv', 'kills', 'main', 'thr', 'crew', 'boosts', 'emer', 'emerPillColors',
+    'perks', 'emerUses', 'pillMap', 'pillKnown', 'tol', 'named', 'legendBought', 'eyeVisited', 'nextDealer', 'shop', 'seen', 'dmgBy', 'killBy', 'combos', 'maxCombo', 'dmgTaken', 'boredom', 'lastReport'];
+  function saveRun() { if (!G || G.over || G.phase !== 'report' || !G.shop) return; try { const st = {}; RUNF.forEach(k => st[k] = G[k]); localStorage.setItem(RUNKEY, JSON.stringify({ v: 1, rng: _s, st, at: Date.now() })); } catch (e) {} }
+  function loadRun() { try { const r = JSON.parse(localStorage.getItem(RUNKEY) || 'null'); return r && r.v === 1 && r.st && r.st.shop ? r : null; } catch (e) { return null; } }
+  function clearRun() { try { localStorage.removeItem(RUNKEY); } catch (e) {} }
   hooks.discover = (kind, id) => { if (!SAVE.seen[kind][id]) { SAVE.seen[kind][id] = 1; persist(); } };
 
   // ---------------------------------------------------------------- audio
@@ -1407,8 +1414,8 @@ function simulate(seed, opts = {}) {
     $('hpb').style.width = (100 * Math.max(0, G.hp) / G.maxhp) + '%'; $('hpt').textContent = Math.ceil(Math.max(0, G.hp)) + '/' + G.maxhp;
     $('mhb').style.width = (100 * Math.max(0, G.mh) / G.maxmh) + '%'; $('mht').textContent = Math.ceil(Math.max(0, G.mh)) + '/' + G.maxmh;
     $('bob').style.width = G.boredom + '%';
-    if (G.wave <= NWAVES) { const frac = G.wt / WAVES[G.wave - 1]; const h = (22 + G.wave - 1) % 24, mi = Math.min(59, Math.floor(frac * 60)); $('wavet').textContent = `WELLE ${G.wave}/${NWAVES} · ${G.D.name.toUpperCase()}`; $('clock').textContent = String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0'); $('wprog').firstChild.style.width = (frac * 100) + '%'; $('wprog').style.display = ''; }
-    else { $('wavet').textContent = G.boss && G.boss.phase === 2 ? 'DRAUFHEITS-PHASE' : 'BOSS · ANXIETY DEMON'; $('clock').textContent = '05:00'; $('wprog').style.display = 'none'; }
+    if (G.wave <= NWAVES) { const dur = WAVES[G.wave - 1], frac = Math.min(1, G.wt / dur); const h = (22 + G.wave - 1) % 24, mi = Math.min(59, Math.floor(frac * 60)); const left = Math.max(0, Math.ceil(dur - G.wt)); $('clock').textContent = `WELLE ${G.wave}/${NWAVES}`; $('wavet').textContent = `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')} UHR · NOCH ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} · ${G.D.name.toUpperCase()}`; $('wprog').firstChild.style.width = (frac * 100) + '%'; $('wprog').style.display = ''; }
+    else { $('clock').textContent = 'BOSS'; $('wavet').textContent = G.boss && G.boss.phase === 2 ? '05:00 UHR · DRAUFHEITS-PHASE' : '05:00 UHR · ANXIETY DEMON'; $('wprog').style.display = 'none'; }
     $('kr').textContent = G.kr; $('lv').textContent = G.lvl; $('xpb').style.width = (100 * G.xp / G.next) + '%';
     const sig = JSON.stringify([G.main, G.thr, G.crew, G.boosts, G.emer, G.emerPillColors]);
     if (sig !== lastSig) { lastSig = sig; hudLoadout(); }
@@ -1448,6 +1455,7 @@ function simulate(seed, opts = {}) {
   };
   $('brep').onclick = () => { if (G.pendingLv > 0) showPerks(); else showShop(); };
   function showPerks() {
+    saveRun();
     if (G.pendingLv <= 0) return showShop();
     $('perksub').textContent = `Noch ${G.pendingLv} Wahl${G.pendingLv > 1 ? 'en' : ''} · wirkt dauerhaft für diese Nacht`;
     const o = perkOptions(); $('perkcards').innerHTML = o.map(p => `<button class="perk" data-k="${p.k}">${esc(p.name)}</button>`).join('');
@@ -1471,6 +1479,7 @@ function simulate(seed, opts = {}) {
   function krImg() { return `<img class="px" src="${UI.ci_krone}">`; }
   function offerPrice(o) { return G.shop.dealer === 'liquor' && G.shop.buys === 0 ? Math.max(0, o.price - 2) : o.price; }
   function renderShop() {
+    saveRun();
     const d = DEALERS[G.shop.dealer], kl = KL[d.k];
     $('shead').innerHTML = `<img class="px" src="${UI[kl.icon]}" style="height:calc(var(--u)*12)"><div><div class="dn" style="--dc:${kl.col}">${esc(d.name)}</div><div class="rule">${esc(d.rule)}</div></div><div class="kr">${krImg()}${G.kr}</div><div class="zins">ZINSEN NACH<br>NÄCHSTER WELLE +${interest()}</div>`;
     G.shop.offers.forEach(o => hooks.discover('item', o.id));
@@ -1543,6 +1552,7 @@ function simulate(seed, opts = {}) {
   // --- end
   hooks.end = ms => setTimeout(() => {
     if (!G) return;
+    clearRun();
     const r = { won: G.won, wave: G.wave, kills: G.kills, lvl: G.lvl, diff: G.diff };
     SAVE.runs++; if (G.won) SAVE.wins++;
     const pb = SAVE.bestBy[G.diff];
@@ -1574,7 +1584,7 @@ function simulate(seed, opts = {}) {
     $('diffs').querySelectorAll('.dchip:not(.lock)').forEach(b => b.onclick = () => { SAVE.diff = +b.dataset.d; persist(); renderDiff(); $('best').textContent = bestHtml(); });
   }
   function start() {
-    unlock(); newGame(undefined, SAVE.diff); lastSig = ''; show(null);
+    unlock(); clearRun(); newGame(undefined, SAVE.diff); lastSig = ''; show(null);
     if (!SAVE.tut) { $('tip').classList.add('on'); setTimeout(() => $('tip').classList.remove('on'), 6500); SAVE.tut = true; persist(); }
     setTimeout(() => hooks.banner('WELLE 1', `22:00 Uhr · ${DIFFS[SAVE.diff].name}`, ''), 300);
     hooks.discover('item', 'speedline'); hooks.discover('item', 'bottle');
@@ -1588,7 +1598,21 @@ function simulate(seed, opts = {}) {
     $('pstat').textContent = `HP ${Math.round(G.hp)}/${G.maxhp} · MH ${Math.round(G.mh)}/${G.maxmh} · Langeweile ${Math.round(G.boredom)} % · ${G.kr} Kronen`;
     show('pause');
   }
-  function toTitle() { G = null; show('title'); renderDiff(); $('best').textContent = bestHtml(); }
+  function toTitle() {
+    if (G && !G.over && G.phase === 'report') saveRun();
+    G = null; show('title'); renderDiff(); $('best').textContent = bestHtml();
+    const r = loadRun();
+    $('bcont').style.display = r ? '' : 'none';
+    if (r) { $('bcont').innerHTML = `WEITERSPIELEN<small>Shop nach Welle ${r.st.wave} · ${esc(DIFFS[r.st.diff].name)}</small>`; $('bstart').textContent = 'NEUE NACHT'; $('bstart').className = 'btn alt'; }
+    else { $('bstart').textContent = 'NACHT STARTEN'; $('bstart').className = 'btn'; }
+  }
+  function resume() {
+    const r = loadRun(); if (!r) return start();
+    unlock(); newGame(1, r.st.diff); Object.assign(G, r.st); _s = r.rng; G.D = DIFFS[G.diff];
+    G.phase = 'report'; G.enemies = []; G.proj = []; G.zones = []; G.throws = []; G.fx = []; G.nums = []; G.beams = []; G.buffs = []; G.scars = {}; G.cd = {}; G.wt = WAVES[Math.min(G.wave, NWAVES) - 1] || 0;
+    lastSig = '';
+    if (G.pendingLv > 0) showPerks(); else showShop();
+  }
   function setMute(m) { SAVE.mute = m; persist(); document.querySelectorAll('.mute').forEach(b => b.textContent = m ? 'SOUND: AUS' : 'SOUND: AN'); }
 
   // ---------------------------------------------------------------- codex (Info-Seite)
@@ -1644,12 +1668,15 @@ function simulate(seed, opts = {}) {
   $('bcodexback').onclick = () => { if (codexBack === 'pause') pause(); else toTitle(); };
 
   // ---------------------------------------------------------------- buttons & input
-  $('bstart').onclick = start; $('binfo').onclick = () => showCodex('title'); $('binfo2').onclick = () => { screen = null; showCodex('pause'); };
+  $('bstart').onclick = () => { if (loadRun() && $('bstart').dataset.sure !== '1') { $('bstart').dataset.sure = '1'; $('bstart').textContent = 'SICHER? NOCHMAL TIPPEN'; setTimeout(() => { $('bstart').dataset.sure = ''; if (screen === 'title') toTitle(); }, 2500); return; } $('bstart').dataset.sure = ''; start(); };
+  $('bcont').onclick = resume; $('binfo').onclick = () => showCodex('title'); $('binfo2').onclick = () => { screen = null; showCodex('pause'); };
   $('bagain').onclick = start; $('bmenu').onclick = toTitle; $('bpause').onclick = pause;
   $('bresume').onclick = () => show(null); $('brestart').onclick = start; $('bquit').onclick = toTitle;
   document.querySelectorAll('.mute').forEach(b => b.onclick = () => { unlock(); setMute(!SAVE.mute); });
   setMute(SAVE.mute);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  const autoPause = () => { if (G && !G.over && screen === null) pause(); if (G && G.phase === 'report') saveRun(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); });
+  window.addEventListener('pagehide', autoPause); window.addEventListener('blur', autoPause);
   cv.addEventListener('pointerdown', ev => {
     unlock(); if (screen !== null || !G) return;
     const r = cv.getBoundingClientRect(); const gx = (ev.clientX - r.left) / r.width * W, gy = (ev.clientY - r.top) / r.height * H;

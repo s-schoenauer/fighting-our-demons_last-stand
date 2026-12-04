@@ -23,7 +23,7 @@ Danach startet das Spiel vom Home-Bildschirm im Vollbild, läuft offline und spe
 | --- | --- |
 | `index.html` | Das komplette Spiel (Code, Sprites, Schriften) |
 | `manifest.json` | App-Name, Icon, Querformat für den Home-Bildschirm |
-| `sw.js` | Offline-Cache. Bei Updates die Versionsnummer `fod-laststand-v3` hochzählen |
+| `sw.js` | Offline-Cache. Bei Updates die Versionsnummer `fod-laststand-v4` hochzählen |
 | `icon-*.png`, `apple-touch-icon.png` | App-Icons |
 
 GitHub Pages: **Settings › Pages › Deploy from a branch › `main` / `(root)`**.
