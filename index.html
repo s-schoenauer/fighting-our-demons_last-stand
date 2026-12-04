@@ -289,7 +289,7 @@ table.ct td{padding:calc(var(--u)*1.2);border-bottom:1px solid rgba(200,160,235,
   <div class="scr" id="shop">
     <div class="shead" id="shead"></div>
     <div class="sbody">
-      <div class="smain"><div id="offers"></div><div class="srow" id="packs"></div><div class="sfoot"><div class="nd" id="nextd"></div><button class="btn alt sm" id="breroll"></button><button class="btn go sm" id="bnext"></button></div></div>
+      <div class="smain"><div id="offers"></div><div class="srow" id="packs"></div><div class="sfoot"><div class="nd" id="nextd"></div><button class="btn alt sm" id="bshopinfo">INFO</button><button class="btn alt sm" id="breroll"></button><button class="btn go sm" id="bnext"></button></div></div>
       <div class="sside" id="sside"></div>
     </div>
   </div>
@@ -1443,8 +1443,11 @@ function simulate(seed, opts = {}) {
   // --- report
   const SRCNAME = src => src === 'main' ? 'Crown · ' + IT[G.main[0].id].name : src === 'throw' ? 'Wurf · ' + IT[G.thr.id].name : IT[src] ? IT[src].name : src === 'trip' ? 'Dämonen untereinander' : 'Kombos & Status';
   const SRCCOL = src => src === 'main' ? '#ff36c8' : src === 'throw' ? '#ffc83c' : IT[src] ? KL[IT[src].k].col : '#b45aff';
+  let runId = 0;
   hooks.waveEnd = rep => {
+    const my = runId;
     setTimeout(() => {
+      if (!G || my !== runId || G.phase !== 'report' || (screen !== null && screen !== 'pause')) return;
       $('reptitle').innerHTML = `WELLE ${rep.wave} <em>GESCHAFFT</em>`;
       const ent = Object.entries(rep.dmg).sort((a, b) => b[1] - a[1]); const mx = Math.max(1, ...ent.map(e => e[1])); const tot = ent.reduce((s, e) => s + e[1], 0) || 1;
       $('repbody').innerHTML = '<div class="lab">Schaden in dieser Welle</div>' + ent.slice(0, 7).map(([s, d]) => `<div class="drow"><span>${esc(SRCNAME(s))}</span><div class="b"><div style="width:${100 * d / mx}%;background:${SRCCOL(s)}"></div></div><span>${Math.round(100 * d / tot)} % · ${Math.round(d)}</span></div>`).join('') +
@@ -1506,6 +1509,7 @@ function simulate(seed, opts = {}) {
     $('sside').querySelectorAll('.lt[data-cat]').forEach(b => b.onclick = () => { const cat = b.dataset.cat, idx = +b.dataset.idx; const id = cat === 'main' ? G.main[idx].id : cat === 'throw' ? G.thr.id : cat === 'crew' ? G.crew[idx].id : cat === 'boost' ? G.boosts[idx] : G.emer[idx]; popItem(id, { owned: { cat, idx } }); });
   }
   function showShop() { renderShop(); show('shop'); }
+  $('bshopinfo').onclick = () => showCodex('shop');
   $('breroll').onclick = () => { if (doReroll()) { sfx('flip'); renderShop(); } };
   $('bnext').onclick = () => { startNextWave(); lastSig = ''; show(null); };
   function popItem(id, o = {}) {
@@ -1544,14 +1548,14 @@ function simulate(seed, opts = {}) {
       if (!el.classList.contains('flip') || packState.taken.has(i) || packState.left <= 0) return;
       const c = canTake(id); if (!c.ok) { hooks.banner(c.why.toUpperCase(), 'Erst im Loadout Platz machen', 'small'); return; }
       take(id); packState.taken.add(i); packState.left--; el.classList.add('taken'); sfx('coin');
-      if (packState.left <= 0) setTimeout(() => showShop(), 700); else $('bpackdone').textContent = 'FERTIG';
+      if (packState.left <= 0) setTimeout(() => { if (screen === 'packopen' && G) showShop(); }, 700); else $('bpackdone').textContent = 'FERTIG';
     });
   }
   $('bpackdone').onclick = () => { if (packState && packState.taken.size === 0) { G.kr += 1; } showShop(); };
 
   // --- end
-  hooks.end = ms => setTimeout(() => {
-    if (!G) return;
+  hooks.end = ms => { const my = runId; setTimeout(() => {
+    if (!G || my !== runId || !G.over) return;
     clearRun();
     const r = { won: G.won, wave: G.wave, kills: G.kills, lvl: G.lvl, diff: G.diff };
     SAVE.runs++; if (G.won) SAVE.wins++;
@@ -1573,7 +1577,7 @@ function simulate(seed, opts = {}) {
     $('endstats').innerHTML = [['WELLE', Math.min(G.wave, NWAVES) + (G.wave > NWAVES ? '+B' : '')], ['KILLS', r.kills], ['LEVEL', r.lvl], ['KOMBOS', G.combos], ['KRONEN', G.kr]].map(s => `<div><i>${s[0]}</i><b>${s[1]}</b></div>`).join('') +
       (top ? `<div class="wide"><i>MVP</i><b>${esc(SRCNAME(top[0]))}</b></div>` : '') + (G.maxCombo ? `<div class="wide"><i>BESTE KOMBO</i><b>${esc(G.maxCombo)}</b></div>` : '') + (newUnlock ? `<div class="wide new"><i>NEUES LEVEL FREIGESCHALTET</i><b>${esc(DIFFS[nxt].name)} · ${esc(DIFFS[nxt].sub)}</b></div>` : better ? '<div class="wide new"><b>NEUER REKORD!</b></div>' : '');
     show('end'); if (G.won) sfx('win');
-  }, ms || 0);
+  }, ms || 0); };
   function bestHtml() {
     const b = SAVE.bestBy[SAVE.diff];
     if (!b) return SAVE.runs ? `NOCH KEINE NACHT AUF ${DIFFS[SAVE.diff].name.toUpperCase()} · ${SAVE.wins}/${SAVE.runs} SIEGE GESAMT` : 'Noch keine Nacht gespielt';
@@ -1584,14 +1588,14 @@ function simulate(seed, opts = {}) {
     $('diffs').querySelectorAll('.dchip:not(.lock)').forEach(b => b.onclick = () => { SAVE.diff = +b.dataset.d; persist(); renderDiff(); $('best').textContent = bestHtml(); });
   }
   function start() {
-    unlock(); clearRun(); newGame(undefined, SAVE.diff); lastSig = ''; show(null);
+    unlock(); clearRun(); runId++; newGame(undefined, SAVE.diff); lastSig = ''; show(null);
     if (!SAVE.tut) { $('tip').classList.add('on'); setTimeout(() => $('tip').classList.remove('on'), 6500); SAVE.tut = true; persist(); }
     setTimeout(() => hooks.banner('WELLE 1', `22:00 Uhr · ${DIFFS[SAVE.diff].name}`, ''), 300);
     hooks.discover('item', 'speedline'); hooks.discover('item', 'bottle');
     try { if (document.documentElement.requestFullscreen && !document.fullscreenElement && matchMedia('(pointer:coarse)').matches) document.documentElement.requestFullscreen().then(() => window.screen.orientation && window.screen.orientation.lock && window.screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (e) {}
   }
-  function pause() {
-    if (screen !== null || !G || G.over) return;
+  function pause(force) {
+    if (!G || G.over || (screen !== null && !force)) return;
     const w = spawnWeights(); let s = 0; for (const k in w) s += w[k];
     const cols = { langeweile: '#5a78ff', stress: '#8c6aa0', uebermut: '#8c9cff', pain: '#3ce0b4', anxiety: '#5ab4ff', paranoia: '#b45aff', traegheit: '#7aa070', depression: '#9aa4bc' };
     $('mix').innerHTML = '<div class="bar">' + Object.keys(w).map(k => `<i style="width:${100 * w[k] / s}%;background:${cols[k]}"></i>`).join('') + '</div><div class="leg">' + Object.keys(w).map(k => `<span><i style="background:${cols[k]}"></i>${DEM[k].name} ${Math.round(100 * w[k] / s)} %</span>`).join('') + '</div>';
@@ -1599,6 +1603,7 @@ function simulate(seed, opts = {}) {
     show('pause');
   }
   function toTitle() {
+    runId++;
     if (G && !G.over && G.phase === 'report') saveRun();
     G = null; show('title'); renderDiff(); $('best').textContent = bestHtml();
     const r = loadRun();
@@ -1608,7 +1613,7 @@ function simulate(seed, opts = {}) {
   }
   function resume() {
     const r = loadRun(); if (!r) return start();
-    unlock(); newGame(1, r.st.diff); Object.assign(G, r.st); _s = r.rng; G.D = DIFFS[G.diff];
+    unlock(); runId++; newGame(1, r.st.diff); Object.assign(G, r.st); _s = r.rng; G.D = DIFFS[G.diff];
     G.phase = 'report'; G.enemies = []; G.proj = []; G.zones = []; G.throws = []; G.fx = []; G.nums = []; G.beams = []; G.buffs = []; G.scars = {}; G.cd = {}; G.wt = WAVES[Math.min(G.wave, NWAVES) - 1] || 0;
     lastSig = '';
     if (G.pendingLv > 0) showPerks(); else showShop();
@@ -1665,11 +1670,12 @@ function simulate(seed, opts = {}) {
     $('cbody').innerHTML = codexHtml(ctab); $('cbody').scrollTop = 0;
     show('codex');
   }
-  $('bcodexback').onclick = () => { if (codexBack === 'pause') pause(); else toTitle(); };
+  $('bcodexback').onclick = () => codexClose();
+  function codexClose() { if (codexBack === 'pause' && G && !G.over) pause(true); else if (codexBack === 'shop' && G) showShop(); else toTitle(); }
 
   // ---------------------------------------------------------------- buttons & input
   $('bstart').onclick = () => { if (loadRun() && $('bstart').dataset.sure !== '1') { $('bstart').dataset.sure = '1'; $('bstart').textContent = 'SICHER? NOCHMAL TIPPEN'; setTimeout(() => { $('bstart').dataset.sure = ''; if (screen === 'title') toTitle(); }, 2500); return; } $('bstart').dataset.sure = ''; start(); };
-  $('bcont').onclick = resume; $('binfo').onclick = () => showCodex('title'); $('binfo2').onclick = () => { screen = null; showCodex('pause'); };
+  $('bcont').onclick = resume; $('binfo').onclick = () => showCodex('title'); $('binfo2').onclick = () => showCodex('pause');
   $('bagain').onclick = start; $('bmenu').onclick = toTitle; $('bpause').onclick = pause;
   $('bresume').onclick = () => show(null); $('brestart').onclick = start; $('bquit').onclick = toTitle;
   document.querySelectorAll('.mute').forEach(b => b.onclick = () => { unlock(); setMute(!SAVE.mute); });
@@ -1683,6 +1689,19 @@ function simulate(seed, opts = {}) {
     if (tryThrow(gx, Math.max(gy, 140))) fx({ k: 'tap', x: gx, y: Math.max(gy, 140), dur: 0.3 });
   });
   document.addEventListener('pointerdown', unlock, { once: true });
+  // Android-Zurück-Taste / Escape: nie die App verlassen, außer im Hauptmenü
+  function handleBack() {
+    if ($('pop').classList.contains('on')) { $('pop').classList.remove('on'); return true; }
+    if (screen === 'codex') { codexClose(); return true; }
+    if (screen === null && G && !G.over) { pause(); return true; }
+    if (screen === 'pause') { show(null); return true; }
+    if (screen === 'end') { toTitle(); return true; }
+    if (screen === 'shop' || screen === 'packopen' || screen === 'perks' || screen === 'report') return true;
+    return false;
+  }
+  try { history.replaceState({ fod: 0 }, ''); history.pushState({ fod: 1 }, ''); } catch (e) {}
+  window.addEventListener('popstate', () => { if (handleBack()) { try { history.pushState({ fod: 1 }, ''); } catch (e) {} } else { try { history.back(); } catch (e) {} } });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') handleBack(); });
 
   // ---------------------------------------------------------------- loop
   let prev = performance.now(), acc = 0;

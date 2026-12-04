@@ -8,6 +8,8 @@ Pocket Edition von *Fighting Our Demons*: ein Survivor-Roguelite ohne Laufen, im
 - **iPhone:** Link in Safari öffnen › Teilen › **Zum Home-Bildschirm**
 - **Android:** Link in Chrome öffnen › Menü (⋮) › **App installieren**
 
+Bebilderte Android-Anleitung mit QR-Code: [Last_Stand_Android_Anleitung.pdf](Last_Stand_Android_Anleitung.pdf)
+
 Danach startet das Spiel vom Home-Bildschirm im Vollbild, läuft offline und speichert Rekord und Sammlung.
 
 ## Worum es geht
@@ -23,7 +25,7 @@ Danach startet das Spiel vom Home-Bildschirm im Vollbild, läuft offline und spe
 | --- | --- |
 | `index.html` | Das komplette Spiel (Code, Sprites, Schriften) |
 | `manifest.json` | App-Name, Icon, Querformat für den Home-Bildschirm |
-| `sw.js` | Offline-Cache. Bei Updates die Versionsnummer `fod-laststand-v4` hochzählen |
+| `sw.js` | Offline-Cache. Bei Updates die Versionsnummer `fod-laststand-v5` hochzählen |
 | `icon-*.png`, `apple-touch-icon.png` | App-Icons |
 
 GitHub Pages: **Settings › Pages › Deploy from a branch › `main` / `(root)`**.
