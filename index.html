@@ -103,7 +103,7 @@ h2{font-family:Wet;font-weight:400;font-size:calc(var(--u)*12);color:#fff;text-s
 .btn.sm{font-size:calc(var(--u)*4.6);padding:calc(var(--u)*1.3) calc(var(--u)*4)}
 .btn:disabled{opacity:.4;filter:grayscale(.6)}
 .btn:active{transform:translateY(calc(var(--u)*1))}
-#best{font-family:Silk;font-size:calc(var(--u)*3.6);color:var(--gd);margin-top:calc(var(--u)*5);text-align:center}
+#best{font-family:Silk;font-size:calc(var(--u)*3.6);color:var(--gd);margin-top:calc(var(--u)*3.5);text-align:center}
 .ded{position:absolute;bottom:calc(var(--u)*4);left:0;right:0;text-align:center;font-family:Marker;font-size:calc(var(--u)*4.6);color:var(--q)}
 .corner{position:absolute;top:calc(var(--u)*4);right:calc(var(--u)*5)}
 /* panels shared */
@@ -232,6 +232,14 @@ h2{font-family:Wet;font-weight:400;font-size:calc(var(--u)*12);color:#fff;text-s
 table.ct{border-collapse:collapse;width:100%;font-size:calc(var(--u)*3.9)}
 table.ct th{font-family:Silk;font-size:calc(var(--u)*2.9);color:#c9a6e6;text-align:left;font-weight:400;padding:calc(var(--u)*1.2);border-bottom:1px solid var(--pk)}
 table.ct td{padding:calc(var(--u)*1.2);border-bottom:1px solid rgba(200,160,235,.15);vertical-align:top}
+#diffs{display:flex;gap:calc(var(--u)*1.8);margin-top:calc(var(--u)*5)}
+.dchip{display:flex;flex-direction:column;align-items:center;min-width:calc(var(--u)*44);padding:calc(var(--u)*1.4) calc(var(--u)*2);border:1px solid var(--line);border-radius:calc(var(--u)*2);background:rgba(20,8,32,.85)}
+.dchip b{font-family:Marker;font-weight:400;font-size:calc(var(--u)*4.6);white-space:nowrap}
+.dchip span{font-size:calc(var(--u)*3);color:var(--q);white-space:nowrap}
+.dchip.on{border-color:var(--lm);box-shadow:0 0 calc(var(--u)*4) rgba(176,255,50,.5);background:rgba(40,60,10,.85)}
+.dchip.on b{color:var(--lm)}
+.dchip.lock{opacity:.45}
+#title h1{font-size:calc(var(--u)*19)}
 /* rotate */
 #rotate{position:fixed;inset:0;background:#120818;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:90;text-align:center;padding:24px}
 #rotate.on{display:flex}
@@ -270,7 +278,8 @@ table.ct td{padding:calc(var(--u)*1.2);border-bottom:1px solid rgba(200,160,235,
     <button class="btn alt sm mute corner">SOUND: AN</button>
     <h1>FIGHTING<br><em>OUR</em> DEMONS</h1>
     <div class="tag">LAST STAND</div>
-    <div class="btns"><button class="btn" id="bstart">NACHT STARTEN</button><button class="btn alt" id="binfo">INFO</button></div>
+    <div id="diffs"></div>
+    <div class="btns" style="margin-top:calc(var(--u)*3.5)"><button class="btn" id="bstart">NACHT STARTEN</button><button class="btn alt" id="binfo">INFO</button></div>
     <div id="best"></div>
     <div class="ded">für Luka · von Simon</div>
   </div>
@@ -292,7 +301,7 @@ table.ct td{padding:calc(var(--u)*1.2);border-bottom:1px solid rgba(200,160,235,
   </div>
   <div class="scr" id="end">
     <h2 id="endtitle"></h2><div id="endsub"></div><div id="endstats"></div>
-    <div class="btns" style="margin-top:calc(var(--u)*5)"><button class="btn" id="bagain">NOCHMAL</button><button class="btn alt" id="bmenu">MENÜ</button></div>
+    <div class="btns" style="margin-top:calc(var(--u)*5)"><button class="btn go" id="bnextlvl" style="display:none"></button><button class="btn" id="bagain">NOCHMAL</button><button class="btn alt" id="bmenu">MENÜ</button></div>
   </div>
   <div class="scr" id="codex">
     <div class="chead"><h2>INFO</h2><div class="tabs" id="ctabs"></div><button class="btn alt sm" id="bcodexback">ZURÜCK</button></div>
@@ -314,6 +323,13 @@ let W = 360;
 const CX = () => W / 2;
 const WAVES = [50, 55, 60, 65, 70, 70, 75];       // Welle 1..7, danach Boss
 const NWAVES = WAVES.length;
+const DIFFS = [
+  { name: 'Feierabendbier', sub: 'Zum Reinkommen', hp: 0.78, dmg: 0.72, spawn: 1.22, kr: 1.15, start: 10, boss: 0.75 },
+  { name: 'Kneipentour', sub: 'Die Nacht wird länger', hp: 1, dmg: 1, spawn: 1, kr: 1, start: 8, boss: 1 },
+  { name: 'Afterhour', sub: 'Keiner geht nach Hause', hp: 1.15, dmg: 1.15, spawn: 0.9, kr: 1, start: 8, boss: 1.15 },
+  { name: 'Absturz', sub: 'Die Dämonen sind wach', hp: 1.3, dmg: 1.3, spawn: 0.82, kr: 0.95, start: 6, boss: 1.3 },
+  { name: 'Höllentrip', sub: 'Nur für Lukas Albträume', hp: 1.5, dmg: 1.45, spawn: 0.75, kr: 0.9, start: 6, boss: 1.5 },
+];
 const DOWNERS = ['alk', 'benzo', 'opi'];
 const STCLS = {   // Status-Klassen der Dämonen
   alk: { name: 'Alkohol', col: '#e0962c' }, benzo: { name: 'Benzos', col: '#dfe4f6' }, opi: { name: 'Opioide', col: '#e0404c' },
@@ -467,11 +483,12 @@ let G = null;
 const hooks = { sfx() {}, banner() {}, waveEnd() {}, end() {}, discover() {} };
 
 // ================================================================== new game
-function newGame(seed) {
+function newGame(seed, diff = 0) {
   seedRng(seed || (Date.now() & 0xffffffff));
+  const D = DIFFS[diff];
   const pillMap = shuffle([0, 1, 2, 3, 4, 5, 6, 7]);
   G = {
-    phase: 'fight', wave: 1, wt: 0, t: 0, hp: 100, maxhp: 100, mh: 100, maxmh: 100, kr: 8, xp: 0, lvl: 1, next: 6, pendingLv: 0,
+    phase: 'fight', wave: 1, wt: 0, t: 0, diff, D, hp: 100, maxhp: 100, mh: 100, maxmh: 100, kr: D.start, xp: 0, lvl: 1, next: 6, pendingLv: 0,
     kills: 0, enemies: [], proj: [], zones: [], fx: [], nums: [], beams: [], throws: [],
     main: [{ id: 'speedline', l: 1 }], thr: { id: 'bottle', l: 1 }, crew: [], boosts: [], emer: [],
     cd: {}, boredom: 70, killLog: [], spawnT: 1.2, bossSpawned: false, boss: null,
@@ -566,7 +583,7 @@ function pickType() {
 function spawn(type, side, x) {
   const def = DEM[type];
   const tScale = type === 'boss' ? 1 : 1 + nightT() / 460;
-  const hp = Math.round(rr(def.hp[0], def.hp[1]) * tScale);
+  const hp = Math.round(rr(def.hp[0], def.hp[1]) * tScale * (type === 'boss' ? G.D.boss : G.D.hp));
   const e = {
     type, def, side, x: x != null ? x : (side < 0 ? -20 - rnd() * 20 : W + 20 + rnd() * 20), y: type === 'boss' ? 168 : rr(141, 176),
     hp, maxhp: hp, st: { alk: 0, benzo: 0, opi: 0, weed: 0, stim: 0 }, full: { alk: 0, benzo: 0, opi: 0, weed: 0, stim: 0 }, combo: 0,
@@ -589,7 +606,7 @@ function spawnTick(dt) {
   const hpr = G.hp / G.maxhp; if (hpr < 0.2) iv *= 1.7; else if (hpr < 0.4) iv *= 1.3;
   if (G.mh / G.maxmh < 0.25) iv *= 1.2;
   if (G.wave > NWAVES) iv *= 1.6;
-  G.spawnT = iv * rr(0.7, 1.3);
+  G.spawnT = iv * rr(0.7, 1.3) * G.D.spawn;
   let n = 1 + (prog > 0.3 && rnd() < 0.35 ? 1 : 0) + (prog > 0.65 && rnd() < 0.35 ? 1 : 0);
   if (alive().length > 70) n = 0;
   const elites = G.enemies.filter(e => !e.dead && e.def.rank === 'elite').length;
@@ -701,7 +718,7 @@ function kill(e) {
   G.killLog.push(G.t);
   G.boredom = clamp(G.boredom - (e.type === 'langeweile' ? 6 : 1.5), 0, 100);
   gainXp(e.def.xp);
-  let kr = e.def.kr * 0.35 * (1 + (G.boosts.includes('kette') ? 0.2 : 0) + 0.1 * (G.perks.kronen || 0)) * (G.goldPill ? 2 : 1);
+  let kr = e.def.kr * 0.35 * G.D.kr * (1 + (G.boosts.includes('kette') ? 0.2 : 0) + 0.1 * (G.perks.kronen || 0)) * (G.goldPill ? 2 : 1);
   G.krAcc = (G.krAcc || 0) + kr; const whole = Math.floor(G.krAcc); G.krAcc -= whole;
   if (whole > 0) { G.kr += whole; G.waveKr += whole; const c = center(e); num(c.x, c.y - 14, '+' + whole, '#ffc83c', 0.75); }
   if (syn('stim', 4) && rnd() < 0.05) addBuff('stimkill', 3, syn('stim', 6) ? 0 : 3, 1);
@@ -714,7 +731,7 @@ function gainXp(x) { G.xp += x; while (G.xp >= G.next) { G.xp -= G.next; G.lvl++
 function hurtHero(e, dmg, kind) {
   const a = attrs(e), pm = G._pm;
   if (rnd() > clamp(1 + 0.14 * a[2], 0.05, 1)) { const c = center(e); num(c.x, c.y - 10, 'MISS', '#9c7ab8', 0.8); return; }
-  let d = dmg * (1 + 0.1 * a[3]) * pm.taken * (1 + nightT() / 900);
+  let d = dmg * (1 + 0.1 * a[3]) * pm.taken * (1 + nightT() / 900) * G.D.dmg;
   if ((kind === 'hp' || kind === 'both') && !pm.noHp) { G.hp -= d; G.dmgTaken += d; }
   if (kind === 'mh' || kind === 'both') G.mh -= d * (kind === 'both' ? 0.8 : 1.1) * (e.type === 'paranoia' && G.boosts.includes('drittesauge') ? 0.5 : 1);
   if (e.type === 'depression') G.scars.grau = 12;
@@ -1178,7 +1195,7 @@ function aiShop() {
   if (pi >= 0) { const r = openPack(pi); if (r) { let n = r.pick; for (const id of r.cards.sort((a, b) => IT[b].r - IT[a].r)) { if (n > 0 && canTake(id).ok && !canTake(id).replace) { take(id); n--; } } } }
 }
 function simulate(seed, opts = {}) {
-  newGame(seed); hooks.waveEnd = () => {}; hooks.end = () => {}; hooks.banner = () => {}; hooks.discover = () => {};
+  newGame(seed, opts.diff || 0); hooks.waveEnd = () => {}; hooks.end = () => {}; hooks.banner = () => {}; hooks.discover = () => {};
   const dt = 1 / 30; let minHp = 100, tapT = 0;
   while (!G.over && G.t < 1200) {
     if (G.phase === 'report') { while (G.pendingLv > 0) applyPerk(perkOptions()[0].k); if (!opts.noshop) aiShop(); startNextWave(); continue; }
@@ -1209,9 +1226,9 @@ function simulate(seed, opts = {}) {
 
   // ---------------------------------------------------------------- save
   const KEY = 'fod_laststand_v2';
-  let SAVE = { best: null, runs: 0, wins: 0, mute: false, tut: false, seen: { item: {}, dem: {}, named: {} } };
+  let SAVE = { best: null, runs: 0, wins: 0, mute: false, tut: false, seen: { item: {}, dem: {}, named: {} }, unlocked: 0, diff: 0, bestBy: {} };
   try { const s = localStorage.getItem(KEY); if (s) SAVE = Object.assign(SAVE, JSON.parse(s)); } catch (e) {}
-  SAVE.seen = Object.assign({ item: {}, dem: {}, named: {} }, SAVE.seen || {});
+  SAVE.seen = Object.assign({ item: {}, dem: {}, named: {} }, SAVE.seen || {}); SAVE.bestBy = SAVE.bestBy || {}; SAVE.unlocked = SAVE.unlocked || 0; SAVE.diff = Math.min(SAVE.diff || 0, SAVE.unlocked);
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
   hooks.discover = (kind, id) => { if (!SAVE.seen[kind][id]) { SAVE.seen[kind][id] = 1; persist(); } };
 
@@ -1390,7 +1407,7 @@ function simulate(seed, opts = {}) {
     $('hpb').style.width = (100 * Math.max(0, G.hp) / G.maxhp) + '%'; $('hpt').textContent = Math.ceil(Math.max(0, G.hp)) + '/' + G.maxhp;
     $('mhb').style.width = (100 * Math.max(0, G.mh) / G.maxmh) + '%'; $('mht').textContent = Math.ceil(Math.max(0, G.mh)) + '/' + G.maxmh;
     $('bob').style.width = G.boredom + '%';
-    if (G.wave <= NWAVES) { const frac = G.wt / WAVES[G.wave - 1]; const h = (22 + G.wave - 1) % 24, mi = Math.min(59, Math.floor(frac * 60)); $('wavet').textContent = `WELLE ${G.wave}/${NWAVES}`; $('clock').textContent = String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0'); $('wprog').firstChild.style.width = (frac * 100) + '%'; $('wprog').style.display = ''; }
+    if (G.wave <= NWAVES) { const frac = G.wt / WAVES[G.wave - 1]; const h = (22 + G.wave - 1) % 24, mi = Math.min(59, Math.floor(frac * 60)); $('wavet').textContent = `WELLE ${G.wave}/${NWAVES} · ${G.D.name.toUpperCase()}`; $('clock').textContent = String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0'); $('wprog').firstChild.style.width = (frac * 100) + '%'; $('wprog').style.display = ''; }
     else { $('wavet').textContent = G.boss && G.boss.phase === 2 ? 'DRAUFHEITS-PHASE' : 'BOSS · ANXIETY DEMON'; $('clock').textContent = '05:00'; $('wprog').style.display = 'none'; }
     $('kr').textContent = G.kr; $('lv').textContent = G.lvl; $('xpb').style.width = (100 * G.xp / G.next) + '%';
     const sig = JSON.stringify([G.main, G.thr, G.crew, G.boosts, G.emer, G.emerPillColors]);
@@ -1526,26 +1543,40 @@ function simulate(seed, opts = {}) {
   // --- end
   hooks.end = ms => setTimeout(() => {
     if (!G) return;
-    const r = { won: G.won, wave: G.wave, kills: G.kills, lvl: G.lvl };
+    const r = { won: G.won, wave: G.wave, kills: G.kills, lvl: G.lvl, diff: G.diff };
     SAVE.runs++; if (G.won) SAVE.wins++;
-    const better = !SAVE.best || (r.won && !SAVE.best.won) || (r.won === SAVE.best.won && (r.wave > SAVE.best.wave || (r.wave === SAVE.best.wave && r.kills > SAVE.best.kills)));
-    if (better) SAVE.best = r; persist();
+    const pb = SAVE.bestBy[G.diff];
+    const better = !pb || (r.won && !pb.won) || (r.won === pb.won && (r.wave > pb.wave || (r.wave === pb.wave && r.kills > pb.kills)));
+    if (better) SAVE.bestBy[G.diff] = r;
+    let newUnlock = false;
+    if (G.won && G.diff + 1 < DIFFS.length && SAVE.unlocked < G.diff + 1) { SAVE.unlocked = G.diff + 1; newUnlock = true; }
+    persist();
+    const nxt = G.won && G.diff + 1 < DIFFS.length ? G.diff + 1 : null;
+    $('bnextlvl').style.display = nxt != null ? '' : 'none';
+    if (nxt != null) { $('bnextlvl').textContent = 'WEITER: ' + DIFFS[nxt].name.toUpperCase(); $('bnextlvl').onclick = () => { SAVE.diff = nxt; persist(); start(); }; }
+    $('bagain').className = nxt != null ? 'btn alt' : 'btn';
+
     $('endtitle').innerHTML = G.won ? 'NACHT <em>ÜBERSTANDEN</em>' : `K.O. IN <em>WELLE ${Math.min(G.wave, NWAVES)}</em>`;
     if (!G.won && G.wave > NWAVES) $('endtitle').innerHTML = 'K.O. IM <em>BOSS-KAMPF</em>';
-    $('endsub').textContent = G.won ? 'Der Anxiety Demon ist besiegt. Bis zur nächsten Nacht.' : `${G.cause} hat dich erwischt. Die Dämonen kommen wieder, du auch.`;
+    $('endsub').textContent = G.won ? (G.diff + 1 < DIFFS.length ? `${G.D.name} geschafft. Bereit für ${DIFFS[G.diff + 1].name}?` : 'Höllentrip überlebt. Die Dämonen haben Respekt.') : `${G.cause} hat dich erwischt. Die Dämonen kommen wieder, du auch.`;
     const top = Object.entries(G.dmgBy).sort((a, b) => b[1] - a[1])[0];
     $('endstats').innerHTML = [['WELLE', Math.min(G.wave, NWAVES) + (G.wave > NWAVES ? '+B' : '')], ['KILLS', r.kills], ['LEVEL', r.lvl], ['KOMBOS', G.combos], ['KRONEN', G.kr]].map(s => `<div><i>${s[0]}</i><b>${s[1]}</b></div>`).join('') +
-      (top ? `<div class="wide"><i>MVP</i><b>${esc(SRCNAME(top[0]))}</b></div>` : '') + (G.maxCombo ? `<div class="wide"><i>BESTE KOMBO</i><b>${esc(G.maxCombo)}</b></div>` : '') + (better ? '<div class="wide new"><b>NEUER REKORD!</b></div>' : '');
+      (top ? `<div class="wide"><i>MVP</i><b>${esc(SRCNAME(top[0]))}</b></div>` : '') + (G.maxCombo ? `<div class="wide"><i>BESTE KOMBO</i><b>${esc(G.maxCombo)}</b></div>` : '') + (newUnlock ? `<div class="wide new"><i>NEUES LEVEL FREIGESCHALTET</i><b>${esc(DIFFS[nxt].name)} · ${esc(DIFFS[nxt].sub)}</b></div>` : better ? '<div class="wide new"><b>NEUER REKORD!</b></div>' : '');
     show('end'); if (G.won) sfx('win');
   }, ms || 0);
   function bestHtml() {
-    if (!SAVE.best) return 'Noch keine Nacht gespielt';
-    const b = SAVE.best; return (b.won ? 'REKORD: NACHT ÜBERSTANDEN · ' : `REKORD: WELLE ${Math.min(b.wave, NWAVES)} · `) + b.kills + ` KILLS · ${SAVE.wins}/${SAVE.runs} SIEGE`;
+    const b = SAVE.bestBy[SAVE.diff];
+    if (!b) return SAVE.runs ? `NOCH KEINE NACHT AUF ${DIFFS[SAVE.diff].name.toUpperCase()} · ${SAVE.wins}/${SAVE.runs} SIEGE GESAMT` : 'Noch keine Nacht gespielt';
+    return (b.won ? 'REKORD: ÜBERSTANDEN · ' : `REKORD: WELLE ${Math.min(b.wave, NWAVES)} · `) + b.kills + ` KILLS · ${SAVE.wins}/${SAVE.runs} SIEGE GESAMT`;
+  }
+  function renderDiff() {
+    $('diffs').innerHTML = DIFFS.map((d, i) => { const lock = i > SAVE.unlocked, won = SAVE.bestBy[i] && SAVE.bestBy[i].won; return `<button class="dchip ${i === SAVE.diff ? 'on' : ''} ${lock ? 'lock' : ''}" data-d="${i}" ${lock ? 'disabled' : ''}><b>${lock ? '🔒 ' : ''}${esc(d.name)}${won ? ' ★' : ''}</b><span>${lock ? 'Gewinne ' + esc(DIFFS[i - 1].name) : esc(d.sub)}</span></button>`; }).join('');
+    $('diffs').querySelectorAll('.dchip:not(.lock)').forEach(b => b.onclick = () => { SAVE.diff = +b.dataset.d; persist(); renderDiff(); $('best').textContent = bestHtml(); });
   }
   function start() {
-    unlock(); newGame(); lastSig = ''; show(null);
+    unlock(); newGame(undefined, SAVE.diff); lastSig = ''; show(null);
     if (!SAVE.tut) { $('tip').classList.add('on'); setTimeout(() => $('tip').classList.remove('on'), 6500); SAVE.tut = true; persist(); }
-    setTimeout(() => hooks.banner('WELLE 1', '22:00 Uhr · die Nacht beginnt', ''), 300);
+    setTimeout(() => hooks.banner('WELLE 1', `22:00 Uhr · ${DIFFS[SAVE.diff].name}`, ''), 300);
     hooks.discover('item', 'speedline'); hooks.discover('item', 'bottle');
     try { if (document.documentElement.requestFullscreen && !document.fullscreenElement && matchMedia('(pointer:coarse)').matches) document.documentElement.requestFullscreen().then(() => window.screen.orientation && window.screen.orientation.lock && window.screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (e) {}
   }
@@ -1557,7 +1588,7 @@ function simulate(seed, opts = {}) {
     $('pstat').textContent = `HP ${Math.round(G.hp)}/${G.maxhp} · MH ${Math.round(G.mh)}/${G.maxmh} · Langeweile ${Math.round(G.boredom)} % · ${G.kr} Kronen`;
     show('pause');
   }
-  function toTitle() { G = null; show('title'); $('best').textContent = bestHtml(); }
+  function toTitle() { G = null; show('title'); renderDiff(); $('best').textContent = bestHtml(); }
   function setMute(m) { SAVE.mute = m; persist(); document.querySelectorAll('.mute').forEach(b => b.textContent = m ? 'SOUND: AUS' : 'SOUND: AN'); }
 
   // ---------------------------------------------------------------- codex (Info-Seite)
@@ -1574,6 +1605,7 @@ function simulate(seed, opts = {}) {
       <tr><td><b>Boosts</b></td><td>5 (6 mit Die Krone)</td><td>Passiv</td><td>Icons unter den Lebensbalken</td></tr>
       <tr><td><b>Notfall</b></td><td>3</td><td>Du, per Button</td><td>Runde Buttons unten rechts</td></tr></table>
       <p style="margin-top:calc(var(--u)*2)">Dasselbe nochmal kaufen = <b>eine Stufe höher</b> (Waffen bis 5, Crew bis 3 Sterne). Eine neue Hauptwaffe oder Wurfwaffe <b>ersetzt</b> die alte, die alte wird für die Hälfte verkauft.</p>
+      <h4>Level</h4><p>Fünf Schwierigkeitsstufen, jede Nacht länger als die letzte: ${DIFFS.map(d => `<b>${esc(d.name)}</b>`).join(' › ')}. Wer eine Stufe gewinnt, schaltet die nächste frei. Höher heißt: zähere Dämonen, härtere Treffer, mehr Gegner, etwas weniger Kronen.</p>
       <h4>Werte</h4><p><b>HP</b> = Leben, bei 0 ist die Nacht vorbei. <b>MH</b> = Mental Health, bei 0 gibt es einen Breakdown (3 s keine Schüsse). <b>Langeweile</b> steigt, wenn wenig passiert, und ruft Langeweile-Dämonen.</p>
       <h4>Narben</h4><p><b>Grauschleier</b> (Depression): −20 % Feuerrate. <b>Zittern</b> (Anxiety): ungenaueres Zielen. <b>Wunde</b> (Pain): 6 s HP-Verlust. <b>Trägheits-Aura</b>: −15 % Feuerrate, solange Trägheit nah ist.</p>`;
     if (t === 'dem') return `<p>Welche Dämonen kommen, hängt von dir ab (Lukas Spawn-Kurven): volle HP locken Übermut, wenig HP Pain, deine Mental Health entscheidet zwischen Anxiety (~65 %) und Paranoia (~35 %). Den aktuellen Mix siehst du in der Pause.</p><div class="cgrid">` +

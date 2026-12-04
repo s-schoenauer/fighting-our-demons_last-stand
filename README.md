@@ -12,6 +12,7 @@ Danach startet das Spiel vom Home-Bildschirm im Vollbild, läuft offline und spe
 
 ## Worum es geht
 - 7 Wellen von 22:00 bis 05:00, danach der Anxiety Demon.
+- 5 Level, jeder Sieg schaltet das nächste frei: Feierabendbier › Kneipentour › Afterhour › Absturz › Höllentrip.
 - Nach jeder Welle: Schadensbericht, Level-Up-Wahl und ein Dealer-Shop mit Kronen, Zinsen, Seltenheiten, Mystery-Tüten und Dämonen-Deals.
 - Loadout mit festen Plätzen: 1 Hauptwaffe, 1 Wurfwaffe (Tipp auf die Straße), 3 Crew-Freunde, 5 Boosts, 3 Notfall-Items.
 - Lukas Systeme laufen live: Spawn-Kurven nach HP und Mental Health, Langeweile, Attributmatrix, Downer-Kombos, Toleranz.
@@ -22,7 +23,7 @@ Danach startet das Spiel vom Home-Bildschirm im Vollbild, läuft offline und spe
 | --- | --- |
 | `index.html` | Das komplette Spiel (Code, Sprites, Schriften) |
 | `manifest.json` | App-Name, Icon, Querformat für den Home-Bildschirm |
-| `sw.js` | Offline-Cache. Bei Updates die Versionsnummer `fod-laststand-v2` hochzählen |
+| `sw.js` | Offline-Cache. Bei Updates die Versionsnummer `fod-laststand-v3` hochzählen |
 | `icon-*.png`, `apple-touch-icon.png` | App-Icons |
 
 GitHub Pages: **Settings › Pages › Deploy from a branch › `main` / `(root)`**.
