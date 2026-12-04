@@ -13,11 +13,13 @@ Bebilderte Android-Anleitung mit QR-Code: [Last_Stand_Android_Anleitung.pdf](Las
 Danach startet das Spiel vom Home-Bildschirm im Vollbild, läuft offline und speichert Rekord und Sammlung.
 
 ## Worum es geht
-- 7 Wellen von 22:00 bis 05:00, danach der Anxiety Demon.
-- 5 Level, jeder Sieg schaltet das nächste frei: Feierabendbier › Kneipentour › Afterhour › Absturz › Höllentrip.
-- Nach jeder Welle: Schadensbericht, Level-Up-Wahl und ein Dealer-Shop mit Kronen, Zinsen, Seltenheiten, Mystery-Tüten und Dämonen-Deals.
-- Loadout mit festen Plätzen: 1 Hauptwaffe, 1 Wurfwaffe (Tipp auf die Straße), 3 Crew-Freunde, 5 Boosts, 3 Notfall-Items.
-- Lukas Systeme laufen live: Spawn-Kurven nach HP und Mental Health, Langeweile, Attributmatrix, Downer-Kombos, Toleranz.
+- Ein Run ist eine **Woche mit 7 Bossen** aus Lukas Dämonenliste: Anxiety Demon, Das Auge, Der Dornenmann, Die Deadline, Das Verlangen, Der Graue, Das Trauma.
+- Jeder Tag: 3 Wellen, 2 kleine Shops, Boss, großer Shop. Mo–Mi wird nachts gekämpft und tagsüber erholt (Bett, Krankenhaus, Freunde, Meditation, Forschungslabor). Ab Donnerstag frisst der Konsum auch den Tag: Fassade, Kater, legale Läden, nur 1 Freund.
+- **Sucht-System:** Abhängigkeit pro Klasse macht stärker, kostet aber Kontrolle (Craving, Entzug, Rückfall, Kontrollverlust, sichtbarer Verfall, Konsum-Tagebuch). Bosse tragen die Form deiner stärksten Klasse.
+- Nach der Woche: **Endlosmodus** mit generierten, mutierten Bossen.
+- **9 Welten** (Lukas Dealer-Orte) mit eigener Startausrüstung und Sonderregel, je 5 Stufen: Feierabendbier › Kneipentour › Afterhour › Absturz › Höllentrip.
+- **Challenges**, **Erfolge** und eine **Garderobe** mit Caps, Hoodies, Motiven, Ketten, Barrikaden, Graffiti und Titeln.
+- Lukas Systeme laufen live: Spawn-Kurven, Attributmatrix, Downer-Kombos, Toleranz, Nightmare Rampage, Demon Scars, Skill-Trees, Waffenklassen-Stärken.
 - Alle Regeln stehen im Spiel unter **INFO**.
 
 ## Dateien
@@ -25,7 +27,7 @@ Danach startet das Spiel vom Home-Bildschirm im Vollbild, läuft offline und spe
 | --- | --- |
 | `index.html` | Das komplette Spiel (Code, Sprites, Schriften) |
 | `manifest.json` | App-Name, Icon, Querformat für den Home-Bildschirm |
-| `sw.js` | Offline-Cache. Bei Updates die Versionsnummer `fod-laststand-v6` hochzählen |
+| `sw.js` | Offline-Cache. Bei Updates die Versionsnummer `fod-laststand-v7` hochzählen |
 | `icon-*.png`, `apple-touch-icon.png` | App-Icons |
 
 GitHub Pages: **Settings › Pages › Deploy from a branch › `main` / `(root)`**.
