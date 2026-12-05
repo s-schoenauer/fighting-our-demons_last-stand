@@ -398,11 +398,11 @@ const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const WDL = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 const WEEK = [{ boss: 'anxiety', day: 0 }, { boss: 'auge', day: 0 }, { boss: 'dorn', day: 0 }, { boss: 'deadline', day: 1 }, { boss: 'verlangen', day: 0 }, { boss: 'grau', day: 1 }, { boss: 'trauma', day: 0 }];
 const DIFFS = [
-  { name: 'Feierabendbier', sub: 'Zum Reinkommen', hp: 0.8, dmg: 0.65, spawn: 1.25, kr: 1.2, start: 12, boss: 0.7 },
-  { name: 'Kneipentour', sub: 'Die Nacht wird länger', hp: 1.3, dmg: 1.12, spawn: 0.95, kr: 1, start: 10, boss: 1.15 },
-  { name: 'Afterhour', sub: 'Keiner geht nach Hause', hp: 1.7, dmg: 1.38, spawn: 0.84, kr: 1, start: 9, boss: 1.7 },
-  { name: 'Absturz', sub: 'Die Dämonen sind wach', hp: 1.95, dmg: 1.55, spawn: 0.77, kr: 0.95, start: 8, boss: 1.85 },
-  { name: 'Höllentrip', sub: 'Nur für Lukas Albträume', hp: 2.3, dmg: 1.8, spawn: 0.7, kr: 0.9, start: 8, boss: 2.3 },
+  { name: 'Feierabendbier', sub: 'Zum Reinkommen', hp: 0.8, dmg: 0.65, spawn: 1.25, kr: 1.2, start: 14, boss: 0.7 },
+  { name: 'Kneipentour', sub: 'Die Nacht wird länger', hp: 1.3, dmg: 1.12, spawn: 0.95, kr: 1, start: 12, boss: 1.15 },
+  { name: 'Afterhour', sub: 'Keiner geht nach Hause', hp: 1.7, dmg: 1.38, spawn: 0.84, kr: 1, start: 12, boss: 1.7 },
+  { name: 'Absturz', sub: 'Die Dämonen sind wach', hp: 2.05, dmg: 1.62, spawn: 0.75, kr: 0.95, start: 11, boss: 2.0 },
+  { name: 'Höllentrip', sub: 'Nur für Lukas Albträume', hp: 2.3, dmg: 1.8, spawn: 0.7, kr: 0.9, start: 10, boss: 2.3 },
 ];
 const DOWNERS = ['alk', 'benzo', 'opi'];
 const STCLS = {
@@ -548,7 +548,7 @@ const IT = {
   lighter: { cat: 'boost', k: 'nic', r: 0, name: 'Feuerzeug', ui: 'lighter', legal: 1, d: '+50 % Brand- und Glutschaden (Molotov, Joint, Dab).' },
   grinder: { cat: 'boost', k: 'weed', r: 0, name: 'Grinder', ui: 'grinder', d: 'Rauchwolken +20 % größer.' },
   pregabalin: { cat: 'boost', k: 'downer', r: 1, name: 'Pregabalin', ui: 'pregabalin', d: '+20 % Benzo- und Opioid-Aufbau. Downer-Kombos werden „Critical“ (1,45× / 1,70×).' },
-  piggy: { cat: 'boost', k: 'neutral', r: 1, name: 'Sparschwein', ui: 'piggy', d: 'Zinsen bis +8 statt +4.' },
+  piggy: { cat: 'boost', k: 'neutral', r: 1, name: 'Sparschwein', ui: 'piggy', d: 'Zinsen bis +6 statt +3.' },
   happyhour: { cat: 'boost', k: 'alk', r: 1, name: 'Happy-Hour-Karte', ui: 'card', d: '+40 % Alkohol-Statusaufbau.' },
   therapie: { cat: 'boost', k: 'neutral', r: 1, name: 'Therapie-Termin', ui: 'therapie', legal: 1, dayOnly: 1, d: 'Wirkt langsam: nach jedem Block −10 Abhängigkeit in allen Klassen. Craving-Dämonen halb so oft.' },
   sonnenbrille: { cat: 'boost', k: 'neutral', r: 1, name: 'Sonnenbrille', ui: 'sunglasses', legal: 1, dayOnly: 1, d: 'Fassade sinkt 40 % langsamer. Tagsüber +10 % Schaden.' },
@@ -650,7 +650,7 @@ const WORLD_WEEK = {
   thirdeye: ['auge', 'verlangen', 'anxiety', 'grau', 'deadline', 'dorn', 'trauma'],
   strand: ['anxiety', 'auge', 'deadline', 'dorn', 'grau', 'verlangen', 'trauma'],
 };
-const WEEK_HP = [1150, 2300, 2700, 1450, 4300, 1900, 2100];   // Boss-HP nach Wochentag (gemessen)
+const WEEK_HP = [1100, 1900, 1500, 1400, 3800, 2000, 2200];   // Boss-HP nach Wochentag (gemessen)
 const BOSS_REL = { anxiety: 1.15, auge: 1, dorn: 0.8, deadline: 0.85, verlangen: 1, grau: 1, trauma: 1 };   // gleicht schwere Mechaniken aus, wenn ein Boss an einem anderen Tag kommt
 const WPRAG = {   // Welt-Prägung: gilt für jeden Boss dieser Welt
   stadt: null,
@@ -777,7 +777,7 @@ function progress() { return G.blk + Math.min(1, G.bt / 175); }
 function dm(key) {
   const v = G.D[key], easier = key === 'spawn' ? v > 1 : v < 1;
   if (easier) return v;   // Erleichterung wirkt sofort
-  const r = clamp(0.08 + 0.05 * G.diff + 0.15 * progress(), 0, 1); return 1 + (v - 1) * r;
+  const r = clamp(0.06 + 0.03 * G.diff + 0.15 * progress(), 0, 1); return 1 + (v - 1) * r;
 }
 
 // ================================================================== derived stats
@@ -886,7 +886,7 @@ function pickType() {
   const w = spawnWeights(); let s = 0; for (const k in w) s += w[k];
   let r = rnd() * s; for (const k in w) { r -= w[k]; if (r <= 0) return k; } return 'stress';
 }
-function hpScale() { return 0.8 + 0.16 * progress(); }
+function hpScale() { return 0.78 + 0.14 * progress(); }
 function spawn(type, side, x, defOver) {
   const def = defOver || DEM[type];
   const dayStrong = G.isDay && (type === 'langeweile' || type === 'stress' || type === 'depression' || type === 'pain');
@@ -941,7 +941,7 @@ function spawnTick(dt) {
 // ------------------------------------------------------------------ bosses
 function bossDef(kind, muts, twin) {
   const B = BOSS[kind];
-  const hpBase = (G.blk < 7 ? WEEK_HP[G.blk] * (weekBoss(G.blk) === WORLD_WEEK.stadt[G.blk] ? 1 : BOSS_REL[kind]) : B.hp) * (0.4 + 0.36 * G.blk) * dm('boss') * (twin || muts.includes('zwilling') ? 0.6 : 1) * (G.endless ? 1 + 0.1 * (G.blk - 6) : 1);
+  const hpBase = (G.blk < 7 ? WEEK_HP[G.blk] * (weekBoss(G.blk) === WORLD_WEEK.stadt[G.blk] ? 1 : BOSS_REL[kind]) : B.hp) * (0.38 + 0.3 * G.blk) * dm('boss') * (twin || muts.includes('zwilling') ? 0.6 : 1) * (G.endless ? 1 + 0.1 * (G.blk - 6) : 1);
   return { name: B.name, spr: B.spr, hp: [hpBase, hpBase], spd: B.spd, dmg: B.dmg * (0.55 + 0.09 * G.blk), type: B.type, cd: B.cd, xp: 0, kr: 0, rank: 'boss', ai: 'walk', float: B.float, ranged: B.ranged, demon: B.demon, why: '', d: B.d };
 }
 function formOf() {
@@ -1213,7 +1213,7 @@ function bossDamage(e, d, k, src) {
   }
   if (e.bk === 'dorn' && src && src !== 'combo' && !e.dot) {
     if (numb()) G.dornNumb = 1;
-    else { G.thorn = (G.thorn || 0) + 0.22 * e.phase; }
+    else { G.thorn = (G.thorn || 0) + 0.12 * e.phase; }
   }
   if (e.bk === 'grau') { e.lostAcc = (e.lostAcc || 0) + d; while (e.lostAcc > e.maxhp * 0.05) { e.lostAcc -= e.maxhp * 0.05; G.orbs.push({ x: e.x + rr(-30, 30), y: rr(120, 150), t: 0, dur: 6 }); } }
   return d;
@@ -1230,7 +1230,7 @@ function kill(e) {
   if (e.type === 'boss') { bossDown(e); return; }
   if (e.type === 'spiegelgeist' && rnd() < 0.4) { const p = spawn('paranoia', e.side, e.x); p.y = e.y; }
   gainXp(e.def.xp * (G.rampage > 0 ? 2 : 1));
-  let kr = e.def.kr * 0.3 * G.D.kr * (1 + (G.boosts.includes('kette') ? 0.35 : 0) + 0.1 * (G.perks.kronen || 0)) * (G.goldPill ? 2 : 1) * (G.world === 'empire' ? 2 : 1);
+  let kr = e.def.kr * 0.24 * G.D.kr * (1 + (G.boosts.includes('kette') ? 0.35 : 0) + 0.1 * (G.perks.kronen || 0)) * (G.goldPill ? 2 : 1) * (G.world === 'empire' ? 2 : 1);
   G.krAcc = (G.krAcc || 0) + kr; const whole = Math.floor(G.krAcc); G.krAcc -= whole;
   if (whole > 0) { G.kr += whole; G.waveKr += whole; G.blockKr += whole; num(c.x, c.y - 14, '+' + whole, '#ffc83c', 0.75); }
   if (syn('stim', 4) && rnd() < 0.05) addBuff('stimkill', 3, syn('stim', 6) ? 0 : 3, 1);
@@ -1698,7 +1698,7 @@ function bossIntro(e) {
 }
 
 // ================================================================== wave & block end
-function interest() { const cap = (G.boosts.includes('piggy') ? 8 : 4); return Math.min(cap, Math.floor(G.kr / 5)) + (syn('nic', 2) ? 1 : 0); }
+function interest() { const cap = (G.boosts.includes('piggy') ? 6 : 3); return Math.min(cap, Math.floor(G.kr / 5)) + (syn('nic', 2) ? 1 : 0); }
 function clearField() {
   for (const e of alive()) { const c = center(e); fx({ k: 'poof', x: c.x, y: c.y, dur: 0.4, col: '#b45aff' }); e.dead = true; e.die = 0.35; }
   G.proj = []; G.throws = []; G.eproj = []; G.hz = []; G.orbs = []; G.later = []; G.zones = G.zones.filter(z => z.k === 'puddle');
@@ -1716,7 +1716,7 @@ function waveDepTick() {
 }
 function endWave() {
   clearField();
-  const rep = { kind: 'wave', wave: G.bw, dmg: Object.assign({}, G.waveDmgBy), kills: G.waveKills, krKills: G.waveKr, bonus: 4, interest: interest(), jefe: crewOf('jefe') ? 1 : 0, heal: 0 };
+  const rep = { kind: 'wave', wave: G.bw, dmg: Object.assign({}, G.waveDmgBy), kills: G.waveKills, krKills: G.waveKr, bonus: 3, interest: interest(), jefe: crewOf('jefe') ? 1 : 0, heal: 0 };
   const doc = crewOf('doc'); if (doc) { rep.heal = Math.round((6 + 3 * (doc.l - 1)) * (G.named.apotheke ? 2 : 1) * healMul()); G.hp = Math.min(G.maxhp, G.hp + rep.heal); }
   G.kr += rep.bonus + rep.interest + rep.jefe;
   if (G.bw === 1) G.kater = null;   // Kater hält eine Welle
@@ -1780,7 +1780,7 @@ function nightDealerRoll() {
 }
 function dealerRoll() { return G.isDay ? pick(['spaeti', 'apotheke', 'kiosk'].filter(d => d !== (G.shop && G.shop.dealer))) : nightDealerRoll(); }
 function price(id) {
-  const it = IT[id]; let base = it.cat === 'emer' ? [3, 5, 7, 9][it.r] : [4, 7, 11, 16][it.r] + (it.cat === 'crew' ? 4 : 0);
+  const it = IT[id]; let base = it.cat === 'emer' ? [3, 6, 8, 11][it.r] : [5, 8, 13, 19][it.r] + (it.cat === 'crew' ? 5 : 0);
   base *= 1 + 0.1 * G.blk + 0.025 * (G.bw - 1);
   if (G.boosts.includes('stammkunde')) base *= 0.85;
   const d = G.shop && G.shop.dealer;
@@ -1852,14 +1852,14 @@ function openShop(size) {
   const dealer = G.nextDealer && (!!DEALERS[G.nextDealer].day === G.isDay) ? G.nextDealer : dealerRoll();
   if (dealer === 'eye') G.eyeVisited = true;
   const keep = G.shop && G.shop.offers ? G.shop.offers.filter(o => o.locked && !o.sold) : [];
-  G.shop = { dealer, size, offers: keep, packs: [], reroll: 2, rerolls: 0, buys: 0, busted: G.busted };
+  G.shop = { dealer, size, offers: keep, packs: [], reroll: 3, rerolls: 0, buys: 0, busted: G.busted };
   if (G.busted) { G.busted = 0; G.shop.offers = []; G.shop.packs = []; G.nextDealer = size === 'small' ? dealerRoll() : null; lockFill(); return; }
   rollOffers();
   if (size === 'big') {
     const packKinds = shuffle(['klein', 'dealer', 'notfall', 'gold']).slice(0, 2);
     if (dealer === 'cloud' && !packKinds.includes('klein')) packKinds[1] = 'klein';
     if (G.blk >= 1 && rnd() < 0.25) packKinds[1] = 'deal';
-    G.shop.packs = packKinds.map(k => ({ k, price: k === 'deal' ? 0 : Math.round(PACKS[k].price * (1 + 0.08 * G.blk) * (dealer === 'empire' ? 1.3 : 1)), sold: false }));
+    G.shop.packs = packKinds.map(k => ({ k, price: k === 'deal' ? 0 : Math.round(PACKS[k].price * 1.2 * (1 + 0.1 * G.blk) * (dealer === 'empire' ? 1.3 : 1)), sold: false }));
   }
   G.nextDealer = size === 'small' ? dealerRoll() : null;
   lockFill();
@@ -1917,7 +1917,7 @@ function upgradeInfo(cat, idx) {
   else if (cat === 'crew') { it = G.crew[idx]; l = it && it.l; max = 3; }
   else return null;
   if (!it || l >= max) return null;
-  const cost = Math.round(price(it.id) * (0.9 + 0.3 * l));
+  const cost = Math.round(price(it.id) * (0.8 + 0.5 * l));
   return { id: it.id, l, cost };
 }
 function upgrade(cat, idx) {
@@ -1976,15 +1976,16 @@ function aiShop() {
     if (it.cat === 'main') s += c.up ? 3 : (c.replace ? (IT[c.replace].r < it.r ? 1 : -3) : 2);
     if (it.cat === 'crew') s += c.up ? 2.5 : 3; if (it.cat === 'throw') s += c.up ? 1 : (IT[G.thr.id].r < it.r ? 0.5 : -3);
     if (it.cat === 'emer') s += G.emer.length < 2 ? 0.5 : -1; if (it.cat === 'boost') s += 1; return s; };
-  const reserve = G.shop.size === 'big' ? 5 : 8; let bought = 0;
+  const reserve = G._spender ? 0 : G.shop.size === 'big' ? 5 : 8; let bought = 0;
   for (let guard = 0; guard < 12; guard++) {
     if (G._saver && G.shop.size === 'small' && bought >= 1) break;
-    const opts = G.shop.offers.map((o, i) => ({ i, o, s: o.sold ? -1 : score(o.id) })).filter(x => x.s > 0 && offerPriceOf(x.o) <= G.kr - (G.blk >= 1 ? reserve : 0)).sort((a, b) => b.s / b.o.price - a.s / a.o.price);
+    const opts = G.shop.offers.map((o, i) => ({ i, o, s: o.sold ? -1 : score(o.id) })).filter(x => x.s > 0 && offerPriceOf(x.o) <= G.kr - (G.blk >= 1 ? reserve : 0) && (!G._spender || true)).sort((a, b) => b.s / b.o.price - a.s / a.o.price);
     if (opts.length) { buyOffer(opts[0].i); bought++; continue; }
-    if (!G._saver && G.kr >= 30 && rerollCost() <= 4) { doReroll(); continue; }
+    if (G._spender && G.kr >= rerollCost() + 4 && G.shop.rerolls < 3) { doReroll(); continue; }
+    if (!G._saver && !G._spender && G.kr >= 30 && rerollCost() <= 4) { doReroll(); continue; }
     break;
   }
-  const pi = G.shop.packs.findIndex(p => !p.sold && p.k !== 'deal' && p.price <= G.kr - 10);
+  const pi = G.shop.packs.findIndex(p => !p.sold && p.k !== 'deal' && p.price <= G.kr - (G._spender ? 0 : 10));
   if (pi >= 0) { const r = openPack(pi); if (r) { let n = r.pick; for (const id of r.cards.sort((a, b) => IT[b].r - IT[a].r)) { if (n > 0 && canTake(id).ok && !canTake(id).replace) { take(id); n--; } } } }
   // Rest-Kronen ins Aufwerten stecken (über der Reserve)
   for (let guard = 0; guard < 8; guard++) {
@@ -2000,7 +2001,7 @@ function aiRest() {
   return 'labor';
 }
 function simulate(seed, opts = {}) {
-  newGame(seed, opts.diff || 0, { world: opts.world, chal: opts.chal }); G._saver = !!opts.saver;
+  newGame(seed, opts.diff || 0, { world: opts.world, chal: opts.chal }); G._saver = !!opts.saver; G._spender = !!opts.spender;
   hooks.waveEnd = () => {}; hooks.blockEnd = () => {}; hooks.end = () => {}; hooks.banner = () => {}; hooks.discover = () => {}; hooks.ach = () => {}; hooks.thought = () => {};
   const dt = 1 / 30; let tapT = 0, guard = 0;
   if (restBefore(0)) applyRest(aiRest());
@@ -2828,10 +2829,10 @@ function simulate(seed, opts = {}) {
     if (t === 'syn') return `<p>Jedes Teil im Loadout gehört zu einer Klasse (Notfall-Items zählen nicht). Ab 2, 4 und 6 Teilen derselben Klasse gibt es Boni.</p>
       <table class="ct"><tr><th>Klasse</th><th>Ab 2</th><th>Ab 4</th><th>Ab 6</th></tr>${Object.keys(SYN).map(k => `<tr><td><b style="color:${KL[k].col}">${KL[k].name}</b></td><td>${esc(SYN[k][0])}</td><td>${esc(SYN[k][1])}</td><td>${esc(SYN[k][2] || '–')}</td></tr>`).join('')}</table>
       <h4>Benannte Kombos</h4><div class="cgrid">${Object.keys(NAMED).map(k => { const s = SAVE.seen.named[k]; return `<div class="ce ${s ? '' : 'unk'}" style="--rc:#ffc83c"><div><b>${s ? esc(NAMED[k].name) : '???'}</b><span class="m">${s ? NAMED[k].need.map(n => IT[n].name).join(' + ').toUpperCase() : 'NOCH NICHT ENTDECKT'}</span><span>${s ? esc(NAMED[k].d) : 'Kombiniere zwei passende Teile.'}</span></div></div>`; }).join('')}</div>`;
-    if (t === 'shop') return `<h4>Kronen</h4><p>Kronen gibt es für Kills, +4 pro Welle, +8 pro Boss und <b>Zinsen</b>: +1 pro 5 gesparte Kronen, höchstens +4 (mit Sparschwein +8). Sparen lohnt sich.</p>
-      <h4>Kleiner und großer Shop</h4><p>Nach Welle 1 und 2: <b>kleiner Shop</b> mit 3 Angeboten. Nach dem Boss: <b>großer Shop</b> mit 5 Angeboten, 2 Tüten, manchmal dem Dämonen-Deal, und vorher die Level-Ups. <b>LOCK</b> hält ein Angebot fest, <b>Reroll</b> kostet 2, jeder weitere +1. Ein Teil im Loadout antippen zeigt <b>Aufwerten</b> (Waffen bis Stufe 5, Crew bis 3 Sterne, ▲ = leistbar) und <b>Verkaufen</b> (halber Preis). So lohnt sich Sparen.</p>
+    if (t === 'shop') return `<h4>Kronen</h4><p>Kronen gibt es für Kills, +3 pro Welle, +8 pro Boss und <b>Zinsen</b>: +1 pro 5 gesparte Kronen, höchstens +3 (mit Sparschwein +6). Aufwerten wird mit jeder Stufe teurer. Sparen lohnt sich.</p>
+      <h4>Kleiner und großer Shop</h4><p>Nach Welle 1 und 2: <b>kleiner Shop</b> mit 3 Angeboten. Nach dem Boss: <b>großer Shop</b> mit 5 Angeboten, 2 Tüten, manchmal dem Dämonen-Deal, und vorher die Level-Ups. <b>LOCK</b> hält ein Angebot fest, <b>Reroll</b> kostet 3, jeder weitere +1. Ein Teil im Loadout antippen zeigt <b>Aufwerten</b> (Waffen bis Stufe 5, Crew bis 3 Sterne, ▲ = leistbar) und <b>Verkaufen</b> (halber Preis). So lohnt sich Sparen.</p>
       <table class="ct"><tr><th>Laden</th><th>Klasse</th><th>Hausregel</th></tr>${Object.keys(DEALERS).map(k => `<tr><td><b>${esc(DEALERS[k].name)}</b>${DEALERS[k].day ? ' (tagsüber)' : ''}</td><td>${KL[DEALERS[k].k].name}</td><td>${esc(DEALERS[k].rule)}</td></tr>`).join('')}</table>
-      <h4>Tüten</h4><table class="ct"><tr><th>Tüte</th><th>Preis</th><th>Inhalt</th></tr>${Object.keys(PACKS).map(k => `<tr><td><b>${esc(PACKS[k].name)}</b></td><td>${k === 'deal' ? '15 max. HP' : PACKS[k].price + ' Kronen'}</td><td>${esc(PACKS[k].d)}</td></tr>`).join('')}</table>
+      <h4>Tüten</h4><table class="ct"><tr><th>Tüte</th><th>Preis</th><th>Inhalt</th></tr>${Object.keys(PACKS).map(k => `<tr><td><b>${esc(PACKS[k].name)}</b></td><td>${k === 'deal' ? '15 max. HP' : 'ab ' + Math.round(PACKS[k].price * 1.2) + ' Kronen'}</td><td>${esc(PACKS[k].d)}</td></tr>`).join('')}</table>
       <h4>Level-Up: Lukas vier Skill-Trees</h4><table class="ct">${Object.keys(TREES).map(t => `<tr><td><b>${esc(TREES[t])}</b></td><td>${PERKS.filter(p => p.t === t).map(p => esc(p.name)).join(' · ')}</td></tr>`).join('')}</table>`;
     if (t === 'welten') return `<p>Welten funktionieren wie die Decks in Balatro: gleicher Ablauf, eigene Startausrüstung und eine Sonderregel. Die Orte sind Lukas Dealer-Locations. Freigeschaltete Stufen gelten in jeder Welt, neue Welten startest du direkt auf deiner höchsten Stufe.</p><table class="ct"><tr><th>Welt</th><th>Start</th><th>Sonderregel</th><th>Freischaltung</th></tr>${WORLD_ORDER.map(w => { const W0 = WORLDS[w], st = W0.start; return `<tr><td><b>${esc(W0.name)}</b></td><td>${[st.main, st.thr].concat(st.crew || [], st.boosts || []).map(id => esc(IT[id].name)).join(', ')}</td><td>${esc(W0.rule)}</td><td>${W0.unlock ? esc(unlockText(w)) : 'Von Anfang an'}</td></tr>`; }).join('')}</table>
       <h4>Challenges</h4><table class="ct">${Object.keys(CHALS).map(k => `<tr><td><b>${esc(CHALS[k].name)}</b></td><td>${esc(CHALS[k].d)}</td><td>${esc(CHALS[k].how)}</td></tr>`).join('')}</table>`;
