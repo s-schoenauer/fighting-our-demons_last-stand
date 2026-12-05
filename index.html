@@ -301,6 +301,23 @@ table.ct td{padding:calc(var(--u)*1.2);border-bottom:1px solid rgba(200,160,235,
 .bustmsg{flex:1;display:flex;align-items:center;justify-content:center;font-family:Marker;font-size:calc(var(--u)*7);color:#ff5a64;text-align:center;height:calc(var(--u)*92)}
 .lt .dayb{position:absolute;top:calc(var(--u)*-.5);right:calc(var(--u)*.5);font-family:Silk;font-size:calc(var(--u)*2.2);color:#140a1e;background:#ffe27a;padding:0 calc(var(--u)*.6)}
 .lt.away{opacity:.5}
+
+/* ---------------- UI-Fixes */
+.tabs{flex-wrap:wrap;gap:calc(var(--u)*1);overflow:visible}
+.tabs button{font-size:calc(var(--u)*2.9);padding:calc(var(--u)*1) calc(var(--u)*2)}
+#wavet,#bossname{display:inline-block;background:rgba(8,2,14,.72);padding:0 calc(var(--u)*2);border-radius:calc(var(--u)*1)}
+.lbl{background:rgba(8,2,14,.55);padding:0 calc(var(--u)*1);border-radius:calc(var(--u)*.8);text-shadow:0 0 2px #000}
+.card b{overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto;max-width:100%;font-size:calc(var(--u)*4.8)}
+.card .ct{flex-wrap:wrap;justify-content:center;text-align:center;line-height:1.1}
+.card .up{text-align:center;line-height:1.1}
+.lock{width:calc(var(--u)*11);font-size:calc(var(--u)*2.8);flex:none}
+.dep,.syn{white-space:nowrap;flex:none}
+#ptitle{max-width:calc(var(--u)*36);font-size:calc(var(--u)*2.3);text-overflow:ellipsis}
+#banner.leg{top:5%}
+.sside{overflow-y:auto;touch-action:pan-y}
+#pop h3{overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+.rc b{overflow-wrap:anywhere}
+.pack b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* rotate */
 #rotate{position:fixed;inset:0;background:#120818;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:90;text-align:center;padding:24px}
 #rotate.on{display:flex}
@@ -2436,7 +2453,7 @@ function simulate(seed, opts = {}) {
   let bannerT = null;
   hooks.banner = (t, s, kind) => { const b = $('banner'); b.className = 'on ' + (kind || ''); b.innerHTML = `<b>${esc(t)}</b>${s ? `<i>${esc(s)}</i>` : ''}`; clearTimeout(bannerT); bannerT = setTimeout(() => b.className = '', kind === 'small' ? 2300 : 2600); };
   let thoughtT = null;
-  hooks.thought = t => { if (screen !== null) return; const el = $('thought'); el.textContent = '„' + t + '“'; el.style.left = (15 + Math.random() * 45) + '%'; el.style.top = (28 + Math.random() * 30) + '%'; el.classList.add('on'); clearTimeout(thoughtT); thoughtT = setTimeout(() => el.classList.remove('on'), 2600); };
+  hooks.thought = t => { if (screen !== null) return; const el = $('thought'); el.textContent = '„' + t + '“'; el.style.left = (15 + Math.random() * 45) + '%'; el.style.top = (46 + Math.random() * 16) + '%'; el.classList.add('on'); clearTimeout(thoughtT); thoughtT = setTimeout(() => el.classList.remove('on'), 2600); };
   let toastQ = [], toastOn = false;
   function toast(html) { toastQ.push(html); if (!toastOn) nextToast(); }
   function nextToast() { const h = toastQ.shift(); if (!h) { toastOn = false; return; } toastOn = true; const el = $('toast'); el.innerHTML = h; el.classList.add('on'); setTimeout(() => { el.classList.remove('on'); setTimeout(nextToast, 450); }, 3000); }
