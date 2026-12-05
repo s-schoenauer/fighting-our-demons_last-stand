@@ -449,7 +449,7 @@ const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const WDL = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
 const WEEK = [{ boss: 'anxiety', day: 0 }, { boss: 'auge', day: 0 }, { boss: 'dorn', day: 0 }, { boss: 'deadline', day: 1 }, { boss: 'verlangen', day: 0 }, { boss: 'grau', day: 1 }, { boss: 'trauma', day: 0 }];
 const DIFFS = [
-  { name: 'Feierabendbier', sub: 'Zum Reinkommen', hp: 0.8, dmg: 0.65, spawn: 1.25, kr: 1.2, start: 14, boss: 0.7 },
+  { name: 'Feierabendbier', sub: 'Zum Reinkommen', hp: 0.9, dmg: 0.65, spawn: 1.05, kr: 1.2, start: 14, boss: 0.85 },
   { name: 'Kneipentour', sub: 'Die Nacht wird länger', hp: 1.3, dmg: 1.12, spawn: 0.95, kr: 1, start: 12, boss: 1.15 },
   { name: 'Afterhour', sub: 'Keiner geht nach Hause', hp: 1.7, dmg: 1.38, spawn: 0.84, kr: 1, start: 12, boss: 1.7 },
   { name: 'Absturz', sub: 'Die Dämonen sind wach', hp: 2.05, dmg: 1.62, spawn: 0.75, kr: 0.95, start: 11, boss: 2.0 },
@@ -910,17 +910,19 @@ const HERO_X = () => CX();
 const CREW_POS = () => [{ x: CX() - 50, y: HERO_Y + 11 }, { x: CX() + 50, y: HERO_Y + 11 }, { x: CX() - 2, y: HERO_Y - 31 }];
 const CREW_SIDE = [-1, 1, 0];
 function ctg(p) { const s = G._cs; return (s && nearest(e => Math.sign(e.x - CX()) === s, p.x)) || nearest(null, p.x); }
-function cden() { const s = G._cs; return (s && densest(30, s)) || densest(30); }
+function cden() { const s = G._cs; return (s && densest(30, s, 1)) || densest(30, 0, 1); }
 function cside() { return G._cs || (sideCount(-1) > sideCount(1) ? -1 : 1); }
 function heroMuzzle(i = 0) { return { x: HERO_X() + G.face * 24, y: HERO_Y - 27 + i * 5 }; }
+const RANGE = 136;   // Auto-Waffen und Crew schießen erst, wenn ein Dämon sichtbar im Bild ist; Würfe per Tipp reichen überall hin
 function onScreen(e) { return !e.dead && e.x > -6 && e.x < W + 6 && !(e.hidden > 0); }
+function inRange(e) { return Math.abs(e.x - CX()) <= RANGE + 8 * Math.min(6, G.blk) + (G.perks.range || 0); }   // Crown wird über die Woche wacher: Reichweite wächst bis Sonntag auf volle Breite
 function nearest(filter, from) {
   let best = null, bd = 1e9; const cx = from != null ? from : CX();
-  for (const e of G.enemies) { if (!onScreen(e)) continue; if (filter && !filter(e)) continue; const d = Math.abs(e.x - cx); if (d < bd) { bd = d; best = e; } }
+  for (const e of G.enemies) { if (!onScreen(e) || !inRange(e)) continue; if (filter && !filter(e)) continue; const d = Math.abs(e.x - cx); if (d < bd) { bd = d; best = e; } }
   return best;
 }
-function densest(r = 30, side) {
-  let best = null, bc = 0; const al = alive().filter(e => onScreen(e) && e.x > 0 && e.x < W && (!side || Math.sign(e.x - CX()) === side));
+function densest(r = 30, side, rng) {
+  let best = null, bc = 0; const al = alive().filter(e => onScreen(e) && e.x > 0 && e.x < W && (!rng || inRange(e)) && (!side || Math.sign(e.x - CX()) === side));
   for (const e of al) { let c = 0; for (const o of al) if (Math.abs(o.x - e.x) < r && Math.abs(o.y - e.y) < r * 0.6) c++; if (c > bc || (c === bc && best && Math.abs(e.x - CX()) < Math.abs(best.x - CX()))) { bc = c; best = e; } }
   return best;
 }
@@ -951,7 +953,7 @@ function pickType() {
   const w = spawnWeights(); let s = 0; for (const k in w) s += w[k];
   let r = rnd() * s; for (const k in w) { r -= w[k]; if (r <= 0) return k; } return 'stress';
 }
-function hpScale() { return 0.78 + 0.14 * progress(); }
+function hpScale() { return 0.7 + 0.125 * progress(); }
 function spawn(type, side, x, defOver) {
   const def = defOver || DEM[type];
   const dayStrong = G.isDay && (type === 'langeweile' || type === 'stress' || type === 'depression' || type === 'pain');
@@ -962,7 +964,7 @@ function spawn(type, side, x, defOver) {
     type, def, side, x: x != null ? x : (side < 0 ? -20 - rnd() * 20 : W + 20 + rnd() * 20), y: big ? 168 : rr(141, 176),
     hp, maxhp: hp, st: { alk: 0, benzo: 0, opi: 0, weed: 0, stim: 0 }, full: { alk: 0, benzo: 0, opi: 0, weed: 0, stim: 0 }, combo: 0,
     out: {}, stun: 0, dots: [], flash: 0, atk: rr(0.2, 0.8), anim: rnd() * 10, lost: 0, euph: 0, slow: 0, knock: 0, nod: 0, charm: 0,
-    stop: (big ? (def.ranged ? 118 : 84) : 64) + rnd() * 10 + (def.rank === 'elite' ? 8 : 0), dead: false, die: 0, blink: rr(2, 4), retreat: 0, roar: 6, phase: 1, lastSrc: null,
+    stop: (big ? (def.ranged ? 104 : 84) : 64) + rnd() * (big && def.ranged ? 8 : 10) + (def.rank === 'elite' ? 8 : 0), dead: false, die: 0, blink: rr(2, 4), retreat: 0, roar: 6, phase: 1, lastSrc: null,
   };
   e.spr = () => sprOf(e);
   G.enemies.push(e);
@@ -1008,7 +1010,7 @@ function spawnTick(dt) {
 // ------------------------------------------------------------------ bosses
 function bossDef(kind, muts, twin) {
   const B = BOSS[kind];
-  const hpBase = (G.blk < 7 ? WEEK_HP[G.blk] * (weekBoss(G.blk) === WORLD_WEEK.stadt[G.blk] ? 1 : BOSS_REL[kind]) : B.hp) * (0.38 + 0.3 * G.blk) * dm('boss') * (twin || muts.includes('zwilling') ? 0.6 : 1) * (G.endless ? 1 + 0.1 * (G.blk - 6) : 1);
+  const hpBase = (G.blk < 7 ? WEEK_HP[G.blk] * (weekBoss(G.blk) === WORLD_WEEK.stadt[G.blk] ? 1 : BOSS_REL[kind]) : B.hp) * (0.38 + 0.3 * G.blk) * (G.blk === 0 && G.diff <= 1 ? 1.25 : 1) * dm('boss') * (twin || muts.includes('zwilling') ? 0.6 : 1) * (G.endless ? 1 + 0.1 * (G.blk - 6) : 1);
   return { name: B.name, spr: B.spr, hp: [hpBase, hpBase], spd: B.spd, dmg: B.dmg * (0.55 + 0.09 * G.blk), type: B.type, cd: B.cd, xp: 0, kr: 0, rank: 'boss', ai: 'walk', float: B.float, ranged: B.ranged, demon: B.demon, why: '', d: B.d };
 }
 function formOf() {
@@ -1466,7 +1468,7 @@ const CREWF = {
   dread(c, p, src) {
     const t = cden(); if (!t) return 0.8;
     for (let i = 0; i < (c.l >= 3 ? 2 : 1); i++) {
-      const e = i === 0 ? t : (alive().find(o => onScreen(o) && Math.sign(o.x - CX()) !== Math.sign(t.x - CX())) || t);
+      const e = i === 0 ? t : (alive().find(o => onScreen(o) && inRange(o) && Math.sign(o.x - CX()) !== Math.sign(t.x - CX())) || t);
       G.throws.push({ x0: p.x + (Math.sign(e.x - p.x) || 1) * 30, y0: p.y - 24, x1: e.x, y1: e.y - 10, t: 0, dur: 0.4, spr: 'smoke', small: 1, kind: 'bong', l: c.l, src });
     }
     hooks.sfx('boom'); return 3.6 - 0.5 * (c.l - 1);
@@ -2972,7 +2974,7 @@ function simulate(seed, opts = {}) {
 
   // ---------------------------------------------------------------- Tutorial-Hinweise (erste Woche)
   const HINTS = {
-    start: ['Los geht’s', 'Crown schießt von selbst. Tippe auf die Straße, um zu werfen. Jeder Tag hat 3 Wellen, in der dritten kommt der Boss. Unten rechts liegen deine Notfall-Items.', 'it_bottle'],
+    start: ['Los geht’s', 'Crown schießt von selbst, sobald ein Dämon nah genug ist. Tippe auf die Straße, um zu werfen, auch weiter weg. Jeder Tag hat 3 Wellen, in der dritten kommt der Boss. Unten rechts liegen deine Notfall-Items.', 'it_bottle'],
     smallshop: ['Kleiner Shop', 'Nach jeder Welle: 3 Angebote. Gespartes bringt Zinsen (+1 pro 5 Kronen). Tippe ein Teil im Loadout an, um es aufzuwerten oder zu verkaufen.', 'bag_dealer'],
     bigshop: ['Großer Shop', 'Nach dem Boss: 5 Angebote und Tüten. LOCK hält ein Angebot für später fest. BOSS-INFO zeigt, wer morgen kommt und warum.', 'bag_gold'],
     boss: ['Boss!', 'Der Balken oben zeigt seine HP. Jetzt ist der Moment für Notfall-Items. Was ihn stärker macht, steht vorher im Shop unter BOSS-INFO.', 'dem_anxietyboss'],
@@ -3069,7 +3071,7 @@ function simulate(seed, opts = {}) {
   const cw = () => (G ? G.world : SAVE.world);
   function codexHtml(t) {
     if (t === 'how') return `<h4>Eine Woche, 7 Bosse</h4><p>Ein Run ist eine <b>Woche</b>. Jeder Tag ist ein 12-Stunden-Block mit <b>3 Wellen</b> zu je 4 Spielstunden. Nach Welle 1 und 2 gibt es einen <b>kleinen Shop</b> (3 Angebote, keine Tüten), in Welle 3 kommt der <b>Boss</b>, danach der <b>große Shop</b> mit Tüten und Level-Ups. Montag bis Mittwoch kämpfst du nachts und erholst dich tagsüber. Ab Donnerstag frisst der Konsum auch den Tag: Do und Sa wird tagsüber gekämpft.</p>
-      <h4>Was du selbst tust</h4><p><b>Tippe auf die Straße</b>, um zu werfen. <b>Notfall-Buttons</b> unten rechts zündest du jederzeit. Beim Grauen tippst du <b>Lichtpunkte</b> an. Alles andere feuert automatisch.</p>
+      <h4>Was du selbst tust</h4><p>Crown und die Crew schießen erst, wenn ein Dämon nah genug ist. Die Reichweite wächst über die Woche, am Sonntag deckt sie das ganze Bild ab. <b>Tippe auf die Straße</b>, um zu werfen: Würfe treffen auch Dämonen am Rand, an die Crown noch nicht rankommt. <b>Notfall-Buttons</b> unten rechts zündest du jederzeit. Beim Grauen tippst du <b>Lichtpunkte</b> an. Alles andere feuert automatisch.</p>
       <h4>Fünf Kategorien, feste Plätze</h4><table class="ct"><tr><th>Kategorie</th><th>Plätze</th><th>Wer löst aus</th></tr>
       <tr><td><b>Hauptwaffe</b></td><td>1 (2 mit Zweite Hand)</td><td>Crown, automatisch</td></tr><tr><td><b>Wurfwaffe</b></td><td>1</td><td>Du, per Tipp</td></tr>
       <tr><td><b>Crew</b></td><td>3 (tagsüber nur 1)</td><td>Jeder Freund selbst</td></tr><tr><td><b>Boosts</b></td><td>5 (6 mit Die Krone)</td><td>Passiv</td></tr><tr><td><b>Notfall</b></td><td>3</td><td>Du, per Button</td></tr></table>
